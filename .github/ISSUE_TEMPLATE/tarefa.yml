@@ -1,0 +1,66 @@
+name: Tarefa
+description: Uma tarefa do planeamento (uma linha da folha Tarefas do Excel)
+title: "[T00] "
+labels: ["tipo: feature"]
+body:
+  - type: markdown
+    attributes:
+      value: "Copia os dados da linha correspondente do Excel (Vanguarda_Tarefas.xlsx)."
+  - type: input
+    id: id
+    attributes:
+      label: ID da tarefa
+      placeholder: T11
+    validations:
+      required: true
+  - type: dropdown
+    id: sprint
+    attributes:
+      label: Sprint
+      options: [S0, S1, S2, S3, S4, S5, S6, S7]
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição
+      description: O que é preciso fazer.
+      placeholder: Endpoints de login e logout com JWT em cookie httpOnly.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceitação
+      description: Como sei que a tarefa está concluída.
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: input
+    id: requisitos
+    attributes:
+      label: Requisitos relacionados
+      placeholder: RF02, RNF03
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      options: [Alta, Média, Baixa]
+    validations:
+      required: true
+  - type: input
+    id: horas
+    attributes:
+      label: Horas estimadas
+      placeholder: "3"
+  - type: input
+    id: depende
+    attributes:
+      label: Depende de
+      placeholder: "#9 (T09)"
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas
