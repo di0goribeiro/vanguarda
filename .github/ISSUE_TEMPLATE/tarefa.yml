@@ -2,6 +2,7 @@ name: Tarefa
 description: Uma tarefa do planeamento (uma linha da folha Tarefas do Excel)
 title: "[T00] "
 labels: ["tipo: feature"]
+assignees: ["di0goribeiro"]
 body:
   - type: markdown
     attributes:
