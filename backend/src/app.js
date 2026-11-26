@@ -13,6 +13,15 @@ app.use(express.json());
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(specs));
 
 //Rotas
+/**
+ * @swagger
+ * /api/health:
+ *   get:
+ *     summary: Verifica se a API está a funcionar
+ *     responses:
+ *       200:
+ *         description: API ok
+ */
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
