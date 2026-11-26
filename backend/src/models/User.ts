@@ -1,8 +1,32 @@
-import mongoose from "mongoose";
+import mongoose, { Schema, Model } from "mongoose";
 import bcrypt from "bcryptjs";
+import config from "../config/config.js";
 
-const userSchema = new mongoose.Schema(
+// Campos do utilizador
+export interface IUser {
+  nome: string;
+  username: string;
+  email: string;
+  password: string;
+  perfil: "utilizador" | "gestor" | "admin";
+  estado: "pendente" | "ativa" | "desativada";
+  tokenVersion: number;
+}
+
+// Métodos do utilizador
+interface IUserMethods {
+  compararPassword(password: string): Promise<boolean>;
+}
+
+type UserModel = Model<IUser, object, IUserMethods>;
+
+const userSchema = new Schema<IUser, UserModel, IUserMethods>(
   {
+    nome: {
+      type: String,
+      required: [true, "O nome é obrigatório"],
+      trim: true,
+    },
     username: {
       type: String,
       required: [true, "O username é obrigatório"],
@@ -31,7 +55,7 @@ const userSchema = new mongoose.Schema(
     },
     estado: {
       type: String,
-      enum: ["pendente", "ativo", "inativo"],
+      enum: ["pendente", "ativa", "desativada"],
       default: "pendente",
     },
     tokenVersion: {
@@ -46,22 +70,23 @@ const userSchema = new mongoose.Schema(
 // Faz o hash da password antes de guardar
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
-  this.password = await bcrypt.hash(this.password, 10);
+  this.password = await bcrypt.hash(this.password, config.saltRounds);
 });
 
 // Compara a password do login com o hash
-userSchema.methods.compararPassword = function (password) {
+userSchema.methods.compararPassword = function (password: string) {
   return bcrypt.compare(password, this.password);
 };
 
 // Tira os dados sensíveis de qualquer resposta em JSON
 userSchema.set("toJSON", {
-  transform: (doc, ret) => {
-    delete ret.password;
-    delete ret.tokenVersion;
-    delete ret.__v;
-    return ret;
+  transform: (_doc, ret) => {
+    const dados = ret as unknown as Record<string, unknown>;
+    delete dados.password;
+    delete dados.tokenVersion;
+    delete dados.__v;
+    return dados;
   },
 });
 
-export default mongoose.model("User", userSchema);
+export default mongoose.model<IUser, UserModel>("User", userSchema);
