@@ -14,7 +14,7 @@ const specs = swaggerJsdoc({
       },
     },
   },
-  apis: ["./src/routes/*.js", "./src/app.js"],
+  apis: ["./src/routes/*.ts", "./src/app.ts"],
 });
 
 export default specs;
