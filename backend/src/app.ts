@@ -6,6 +6,7 @@ import swaggerUi from "swagger-ui-express";
 import specs from "./config/swagger.js";
 import cookieParser from "cookie-parser";
 import authRoutes from "./routes/authRoutes.ts";
+import userRoutes from "./routes/userRoutes.js";
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(specs));
 app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 
 //Rotas
 /**
