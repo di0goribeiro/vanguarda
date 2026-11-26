@@ -66,10 +66,10 @@ export async function login(
       res.status(403).json({ erro: "A conta aguarda aprovação do Administrador." });
       return;
     }
-    if (user.estado === "desativada") {
+    if (user.estado !== "ativa") {
       res.status(403).json({ erro: "A conta está desativada." });
       return;
-    }
+    } 
 
     const payload: TokenPayload = { id: user.id, tokenVersion: user.tokenVersion };
     const token = jwt.sign(payload, config.secret, {
