@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { listar } from "../controllers/userController.js";
+import { listar, criar, aprovar, rejeitar, mudarPerfil, desativar } from "../controllers/userController.js";
 import { requireAuth, requireRole } from "../middlewares/auth.js";
 
 const router = Router();
@@ -28,5 +28,118 @@ router.use(requireAuth, requireRole("admin"));
  *               erro: Não tens permissão para esta operação.
  */
 router.get("/", listar);
+
+/**
+ * @swagger
+ * /api/users:
+ *   get:
+ *     tags: [Contas]
+ *     summary: Listar contas (Admin)
+ *     security: [{ cookieAuth: [] }]
+ *     responses:
+ *       200: { description: Lista de contas }
+ *       401: { description: Sem sessão }
+ *       403: { description: Sem permissão }
+ *   post:
+ *     tags: [Contas]
+ *     summary: Criar conta (Admin)
+ *     security: [{ cookieAuth: [] }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [nome, username, email, password, perfil]
+ *             properties:
+ *               nome: { type: string, example: Ana Silva }
+ *               username: { type: string, example: ana }
+ *               email: { type: string, example: ana@vanguarda.pt }
+ *               password: { type: string, example: Password123 }
+ *               perfil: { type: string, enum: [utilizador, gestor, admin] }
+ *     responses:
+ *       201: { description: Conta criada e ativa }
+ *       400: { description: Dados inválidos }
+ *       403: { description: Sem permissão }
+ *       409: { description: Email ou username já usado }
+ */
+router.post("/", criar);
+
+/**
+ * @openapi
+ * /api/users/{id}/aprovar:
+ *   patch:
+ *     tags: [Contas]
+ *     summary: Aprovar conta pendente (Admin)
+ *     security: [{ cookieAuth: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: string } }
+ *     responses:
+ *       200: { description: Conta aprovada }
+ *       400: { description: Id inválido ou conta não pendente }
+ *       403: { description: Sem permissão }
+ *       404: { description: Conta não encontrada }
+ */
+router.patch("/:id/aprovar", aprovar);
+
+/**
+ * @openapi
+ * /api/users/{id}/rejeitar:
+ *   delete:
+ *     tags: [Contas]
+ *     summary: Rejeitar conta pendente (Admin)
+ *     security: [{ cookieAuth: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: string } }
+ *     responses:
+ *       204: { description: Conta rejeitada e apagada }
+ *       400: { description: Id inválido ou conta não pendente }
+ *       403: { description: Sem permissão }
+ *       404: { description: Conta não encontrada }
+ */
+router.delete("/:id/rejeitar", rejeitar);
+
+/**
+ * @openapi
+ * /api/users/{id}/perfil:
+ *   patch:
+ *     tags: [Contas]
+ *     summary: Mudar perfil (Admin)
+ *     security: [{ cookieAuth: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: string } }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [perfil]
+ *             properties:
+ *               perfil: { type: string, enum: [utilizador, gestor, admin] }
+ *     responses:
+ *       200: { description: Perfil alterado }
+ *       400: { description: Perfil ou id inválido }
+ *       403: { description: Sem permissão }
+ *       404: { description: Conta não encontrada }
+ */
+router.patch("/:id/perfil", mudarPerfil);
+
+/**
+ * @openapi
+ * /api/users/{id}/desativar:
+ *   patch:
+ *     tags: [Contas]
+ *     summary: Desativar conta (Admin)
+ *     security: [{ cookieAuth: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: string } }
+ *     responses:
+ *       200: { description: Conta desativada e sessões terminadas }
+ *       400: { description: Id inválido }
+ *       403: { description: Sem permissão }
+ *       404: { description: Conta não encontrada }
+ */
+router.patch("/:id/desativar", desativar);
 
 export default router;
