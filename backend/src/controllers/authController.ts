@@ -99,15 +99,6 @@ export async function logout(req: Request, res: Response, next: NextFunction): P
   }
 }
 
-export async function me(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const user = await User.findById(req.user?.id);
-    res.json({ user });
-  } catch (err) {
-    next(err);
-  }
-}
-
 export async function registo(
   req: Request<Record<string, string>, unknown, RegistoBody>,
   res: Response,
