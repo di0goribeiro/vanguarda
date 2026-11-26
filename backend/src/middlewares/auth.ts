@@ -1,0 +1,38 @@
+import type { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
+import config from "../config/config.js";
+import User from "../models/User.js";
+
+// O que guardamos dentro do token
+export interface TokenPayload {
+  id: string;
+  tokenVersion: number;
+}
+
+export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const token: unknown = req.cookies?.[config.cookieNome];
+
+  if (typeof token !== "string") {
+    res.status(401).json({ erro: "Sessão em falta. Faz login." });
+    return;
+  }
+
+  try {
+    // Verifica a assinatura e a expiração
+    const dados = jwt.verify(token, config.secret, { algorithms: ["HS256"] }) as TokenPayload;
+
+    const user = await User.findById(dados.id).select("+tokenVersion");
+
+    // Conta apagada, não ativa, ou sessão terminada no logout
+    if (!user || user.estado !== "ativa" || user.tokenVersion !== dados.tokenVersion) {
+      res.status(401).json({ erro: "Sessão inválida ou expirada." });
+      return;
+    }
+
+    req.user = { id: user.id, perfil: user.perfil };
+    next();
+  } catch {
+    // Token expirado ou alterado
+    res.status(401).json({ erro: "Sessão inválida ou expirada." });
+  }
+}

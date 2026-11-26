@@ -11,8 +11,9 @@ function obrigatoria(nome: string): string {
 const config = {
   db: obrigatoria("MONGODB_URI"),
   secret: obrigatoria("JWT_SECRET"),
-  expiresPassword: 86400, // 24 horas
+  sessaoSegundos: 2 * 60 * 60, // 2 horas
   saltRounds: 10,
+  cookieNome: "token",
 };
 
 export default config;
