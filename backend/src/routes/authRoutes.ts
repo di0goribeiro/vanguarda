@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { registo, login, logout, me } from "../controllers/authController.js";
+import { registo, login, logout} from "../controllers/authController.js";
 import { requireAuth } from "../middlewares/auth.js";
 
 const router = Router();
@@ -97,25 +97,5 @@ router.post("/login", login);
  *         description: Sem sessão válida
  */
 router.post("/logout", requireAuth, logout);
-
-/**
- * @swagger
- * /api/auth/me:
- *   get:
- *     summary: Devolve o utilizador da sessão atual
- *     tags: [Autenticação]
- *     security:
- *       - cookieAuth: []
- *     responses:
- *       200:
- *         description: Utilizador autenticado
- *       401:
- *         description: Sessão em falta, expirada ou terminada
- *         content:
- *           application/json:
- *             example:
- *               erro: Sessão inválida ou expirada.
- */
-router.get("/me", requireAuth, me);
 
 export default router;

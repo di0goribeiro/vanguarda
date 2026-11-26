@@ -1,0 +1,16 @@
+import type { Response } from "express";
+import mongoose from "mongoose";
+
+// Responde a erros de validação e duplicados. Devolve true se tratou o erro.
+export function responderErroMongoose(err: unknown, res: Response): boolean {
+  if (err instanceof mongoose.Error.ValidationError) {
+    const erros = Object.values(err.errors).map((e) => e.message);
+    res.status(400).json({ erros });
+    return true;
+  }
+  if (typeof err === "object" && err !== null && "code" in err && err.code === 11000) {
+    res.status(409).json({ erro: "Esse email ou username já está a ser usado." });
+    return true;
+  }
+  return false;
+}
