@@ -109,7 +109,7 @@ A aplicação fica em http://localhost:5173.
 
 ## ✍️ Autor
 
-**Diogo** (nº de aluno a definir), CTeSP em Desenvolvimento Web e Dispositivos Móveis, ESTG-IPP
+**Diogo** 8250875, CTeSP em Desenvolvimento Web e Dispositivos Móveis, ESTG-IPP
 
 ---
 
