@@ -111,3 +111,19 @@ export async function desativar(req: Request, res: Response, next: NextFunction)
     next(err);
   }
 }
+
+export async function reativar(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const user = await obterConta(req, res);
+    if (!user) return;
+    if (user.estado !== "desativada") {
+      res.status(400).json({ erro: "Só contas desativadas podem ser reativadas." });
+      return;
+    }
+    user.estado = "ativa";
+    await user.save();
+    res.json({ user });
+  } catch (err) {
+    next(err);
+  }
+}
