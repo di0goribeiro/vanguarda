@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { listar, criar, aprovar, rejeitar, mudarPerfil, desativar } from "../controllers/userController.js";
+import { listar, criar, aprovar, rejeitar, mudarPerfil, desativar, reativar } from "../controllers/userController.js";
 import { requireAuth, requireRole } from "../middlewares/auth.js";
 
 const router = Router();
@@ -66,7 +66,7 @@ router.get("/", listar);
 router.post("/", criar);
 
 /**
- * @openapi
+ * @swagger
  * /api/users/{id}/aprovar:
  *   patch:
  *     tags: [Contas]
@@ -83,7 +83,7 @@ router.post("/", criar);
 router.patch("/:id/aprovar", aprovar);
 
 /**
- * @openapi
+ * @swagger
  * /api/users/{id}/rejeitar:
  *   delete:
  *     tags: [Contas]
@@ -100,7 +100,7 @@ router.patch("/:id/aprovar", aprovar);
 router.delete("/:id/rejeitar", rejeitar);
 
 /**
- * @openapi
+ * @swagger
  * /api/users/{id}/perfil:
  *   patch:
  *     tags: [Contas]
@@ -126,7 +126,7 @@ router.delete("/:id/rejeitar", rejeitar);
 router.patch("/:id/perfil", mudarPerfil);
 
 /**
- * @openapi
+ * @swagger
  * /api/users/{id}/desativar:
  *   patch:
  *     tags: [Contas]
@@ -141,5 +141,26 @@ router.patch("/:id/perfil", mudarPerfil);
  *       404: { description: Conta não encontrada }
  */
 router.patch("/:id/desativar", desativar);
+
+/**
+ * @swagger
+ * /api/users/{id}/reativar:
+ *   patch:
+ *     tags: [Contas]
+ *     summary: Reativar conta desativada (Admin)
+ *     security: [{ cookieAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200: { description: Conta reativada }
+ *       400: { description: Id inválido ou conta não está desativada }
+ *       401: { description: Sem sessão }
+ *       403: { description: Sem permissão ou própria conta }
+ *       404: { description: Conta não encontrada }
+ */
+router.patch("/:id/reativar", requireAuth, requireRole("admin"), reativar);
 
 export default router;
