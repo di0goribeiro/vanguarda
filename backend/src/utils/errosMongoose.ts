@@ -4,8 +4,11 @@ import mongoose from "mongoose";
 // Responde a erros de validação e duplicados. Devolve true se tratou o erro.
 export function responderErroMongoose(err: unknown, res: Response): boolean {
   if (err instanceof mongoose.Error.ValidationError) {
-    const erros = Object.values(err.errors).map((e) => e.message);
-    res.status(400).json({ erros });
+    const erros = Object.values(err.errors).map((e) => ({
+      campo: e.path,
+      mensagem: e.message,
+    }));
+    res.status(400).json({ erro: "Dados inválidos.", erros });
     return true;
   }
   if (typeof err === "object" && err !== null && "code" in err && err.code === 11000) {

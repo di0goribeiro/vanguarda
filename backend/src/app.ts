@@ -1,24 +1,26 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import { notFound, errorHandler } from "./middlewares/errorHandler.ts";
+import { notFound, errorHandler } from "./middlewares/errorHandler.js";
 import swaggerUi from "swagger-ui-express";
+import config from "./config/config.js";
 import specs from "./config/swagger.js";
 import cookieParser from "cookie-parser";
-import authRoutes from "./routes/authRoutes.ts";
+import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import meRoutes from "./routes/meRoutes.js";
 
 const app = express();
 
 app.use(helmet());
-app.use(cors());
+app.use(cors({ origin: config.frontendUrl, credentials: true })) // Só o nosso frontend pode chamar API.
 app.use(express.json());
 app.use(cookieParser());
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(specs));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/me", meRoutes);
+
 
 //Rotas
 /**

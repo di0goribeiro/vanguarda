@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { listar, criar, aprovar, rejeitar, mudarPerfil, desativar, reativar } from "../controllers/userController.js";
 import { requireAuth, requireRole } from "../middlewares/auth.js";
+import { validate } from "../middlewares/validate.js";
+import { createUserSchema, changeRoleSchema } from "../validators/userSchemas.ts";
 
 const router = Router();
 
@@ -57,13 +59,19 @@ router.get("/", listar);
  *               email: { type: string, example: ana@vanguarda.pt }
  *               password: { type: string, example: Password123 }
  *               perfil: { type: string, enum: [utilizador, gestor, admin] }
- *     responses:
+*     responses:
  *       201: { description: Conta criada e ativa }
- *       400: { description: Dados inválidos }
+ *       400:
+ *         description: Dados inválidos
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Dados inválidos.
+ *               erros: [{ campo: email, mensagem: Email inválido. }]
  *       403: { description: Sem permissão }
  *       409: { description: Email ou username já usado }
  */
-router.post("/", criar);
+router.post("/", validate(createUserSchema), criar);
 
 /**
  * @swagger
@@ -123,7 +131,7 @@ router.delete("/:id/rejeitar", rejeitar);
  *       403: { description: Sem permissão }
  *       404: { description: Conta não encontrada }
  */
-router.patch("/:id/perfil", mudarPerfil);
+router.patch("/:id/perfil", validate(changeRoleSchema), mudarPerfil);
 
 /**
  * @swagger
@@ -161,6 +169,5 @@ router.patch("/:id/desativar", desativar);
  *       403: { description: Sem permissão ou própria conta }
  *       404: { description: Conta não encontrada }
  */
-router.patch("/:id/reativar", requireAuth, requireRole("admin"), reativar);
-
+router.patch("/:id/reativar", reativar);
 export default router;

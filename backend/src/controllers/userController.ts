@@ -90,6 +90,10 @@ export async function mudarPerfil(req: Request, res: Response, next: NextFunctio
     }
     const user = await obterConta(req, res);
     if (!user) return;
+    if (user.perfil === perfil) {
+      res.status(400).json({ erro: "A conta já tem esse perfil." });
+      return;
+    }
     user.perfil = perfil;
     user.tokenVersion += 1; // obriga a novo login com o perfil novo
     await user.save();

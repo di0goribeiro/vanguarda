@@ -1,12 +1,15 @@
 import { Router } from "express";
-import { registo, login, logout} from "../controllers/authController.js";
+import { register, login, logout } from "../controllers/authController.js";
 import { requireAuth } from "../middlewares/auth.js";
+import { validate } from "../middlewares/validate.js";
+import { loginLimiter } from "../middlewares/rateLimit.js";
+import { loginSchema, registerSchema } from "../validators/authSchemas.js";
 
 const router = Router();
 
 /**
  * @swagger
- * /api/auth/registo:
+ * /api/auth/register:
  *   post:
  *     summary: Pede o registo de uma conta (fica pendente de aprovação)
  *     tags: [Autenticação]
@@ -19,9 +22,9 @@ const router = Router();
  *             required: [nome, username, email, password]
  *             properties:
  *               nome: { type: string, example: Diogo Ribeiro }
- *               username: { type: string, example: diogo }
+ *               username: { type: string, minLength: 3, example: diogo }
  *               email: { type: string, example: diogo@email.pt }
- *               password: { type: string, example: Password123 }
+ *               password: { type: string, minLength: 8, example: Password123 }
  *     responses:
  *       201:
  *         description: Conta criada como pendente
@@ -34,7 +37,8 @@ const router = Router();
  *         content:
  *           application/json:
  *             example:
- *               erros: [Email inválido]
+ *               erro: Dados inválidos.
+ *               erros: [{ campo: email, mensagem: Email inválido. }]
  *       409:
  *         description: Email ou username já existe
  *         content:
@@ -42,8 +46,8 @@ const router = Router();
  *             example:
  *               erro: Este email já está a ser usado.
  */
+router.post("/register", validate(registerSchema), register);
 
-router.post("/registo", registo);
 /**
  * @swagger
  * /api/auth/login:
@@ -67,6 +71,13 @@ router.post("/registo", registo);
  *           application/json:
  *             example:
  *               mensagem: Login feito.
+ *       400:
+ *         description: Dados inválidos
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Dados inválidos.
+ *               erros: [{ campo: username, mensagem: O username é obrigatório. }]
  *       401:
  *         description: Credenciais erradas
  *         content:
@@ -79,8 +90,14 @@ router.post("/registo", registo);
  *           application/json:
  *             example:
  *               erro: A conta aguarda aprovação do Administrador.
+ *       429:
+ *         description: Demasiadas tentativas falhadas
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Demasiadas tentativas. Tenta daqui a 1 minuto.
  */
-router.post("/login", login);
+router.post("/login", loginLimiter, validate(loginSchema), login);
 
 /**
  * @swagger
