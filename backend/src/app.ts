@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import meRoutes from "./routes/meRoutes.js";
+import museuRoutes from "./routes/museuRoutes.js";
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(specs));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/me", meRoutes);
+app.use("/api/museu", museuRoutes);
 
 
 //Rotas
