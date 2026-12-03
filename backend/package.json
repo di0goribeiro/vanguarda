@@ -12,7 +12,8 @@
     "start": "node dist/server.js",
     "criar-admin": "tsx --env-file=.env src/scripts/criarAdmin.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "seed": "tsx --env-file=.env src/seed/seed.ts"
   },
   "keywords": [],
   "author": "",
