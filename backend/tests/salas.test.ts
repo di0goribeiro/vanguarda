@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import mongoose from "mongoose";
+import Ponto from "../src/models/Ponto.js";
 import app from "../src/app.js";
 import Sala from "../src/models/Sala.js";
 import { criarUser, fazerLogin } from "./helpers.js";
@@ -152,17 +152,19 @@ describe("API das salas", () => {
     expect(await Sala.countDocuments()).toBe(0);
   });
 
-  it("remover sala com pontos: 409 e a sala fica", async () => {
+   it("remover sala com pontos: 409 e a sala fica", async () => {
     const sala = await Sala.create(DADOS);
-    // Ponto de teste direto na coleção (o modelo Ponto é da T20)
-    const pontos = mongoose.connection.collection("pontos");
-    await pontos.insertOne({ titulo: "Elmo", sala: sala._id });
+    await Ponto.create({
+      titulo: "Elmo",
+      descricao: "Elmo de ferro do século XV.",
+      categoria: "armaduras",
+      sala: sala._id,
+    });
     const cookie = await entrar("admin");
 
     const res = await request(app).delete(`/api/salas/${sala.id}`).set("Cookie", cookie);
 
     expect(res.status).toBe(409);
     expect(await Sala.countDocuments()).toBe(1);
-    await pontos.deleteMany({});
   });
 });

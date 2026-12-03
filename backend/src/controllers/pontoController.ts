@@ -1,0 +1,144 @@
+import type { Request, Response, NextFunction } from "express";
+import mongoose from "mongoose";
+import Ponto from "../models/Ponto.js";
+import Sala from "../models/Sala.js";
+import { responderErroMongoose } from "../utils/errosMongoose.js";
+
+// Procura o ponto do :id. Se não existir, responde 404 e devolve null.
+async function encontrarPonto(req: Request, res: Response) {
+  const id = req.params.id;
+  const ponto = mongoose.isValidObjectId(id) ? await Ponto.findById(id) : null;
+  if (!ponto) res.status(404).json({ erro: "Ponto não encontrado." });
+  return ponto;
+}
+
+// Dados que o pedido pode mudar (o "publicado" fica de fora)
+function dadosDoPedido(req: Request) {
+  const { titulo, descricao, categoria, sala, imagem, galeria, videoUrl, documentos } = req.body;
+  return {
+    titulo,
+    descricao,
+    categoria,
+    sala,
+    imagem: imagem ?? {},
+    galeria: galeria ?? [],
+    videoUrl: videoUrl ?? "",
+    documentos: documentos ?? [],
+  };
+}
+
+// Confirma que a sala existe. Se não existir, responde 400 e devolve false.
+async function salaExiste(salaId: string, res: Response) {
+  const existe = await Sala.exists({ _id: salaId });
+  if (!existe) {
+    res.status(400).json({ erro: "Dados inválidos.", erros: [{ campo: "sala", mensagem: "A sala não existe." }] });
+  }
+  return Boolean(existe);
+}
+
+// GET /api/pontos
+export async function listar(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    let filtro = {};
+
+    // Visitante: só pontos publicados de salas publicadas
+    if (!req.user) {
+      const salasPublicadas = await Sala.find({ publicado: true }).distinct("_id");
+      filtro = { publicado: true, sala: { $in: salasPublicadas } };
+    }
+
+    const pontos = await Ponto.find(filtro).populate("sala", "nome piso").sort({ titulo: 1 });
+    res.json({ pontos });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/pontos/:id
+export async function obter(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const ponto = await encontrarPonto(req, res);
+    if (!ponto) return;
+
+    // Rascunho (do ponto ou da sala) é invisível para o visitante: 404
+    if (!req.user) {
+      const salaPublicada = await Sala.exists({ _id: ponto.sala, publicado: true });
+      if (!ponto.publicado || !salaPublicada) {
+        res.status(404).json({ erro: "Ponto não encontrado." });
+        return;
+      }
+    }
+
+    await ponto.populate("sala", "nome piso");
+    res.json({ ponto });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// POST /api/pontos (Utilizador+). Fica sempre em rascunho.
+export async function criar(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const dados = dadosDoPedido(req);
+
+    if (!(await salaExiste(dados.sala, res))) return;
+
+    const ponto = await Ponto.create(dados);
+    res.status(201).json({ ponto });
+  } catch (err) {
+    if (!responderErroMongoose(err, res)) next(err);
+  }
+}
+
+// PUT /api/pontos/:id (Utilizador+). Substitui os dados todos.
+export async function atualizar(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const ponto = await encontrarPonto(req, res);
+    if (!ponto) return;
+
+    // O Utilizador só mexe em rascunhos
+    if (req.user?.perfil === "utilizador" && ponto.publicado) {
+      res.status(403).json({ erro: "Só um Gestor pode editar um ponto publicado." });
+      return;
+    }
+
+    const dados = dadosDoPedido(req);
+
+    if (!(await salaExiste(dados.sala, res))) return;
+
+    ponto.set(dados);
+    await ponto.save();
+
+    res.json({ ponto });
+  } catch (err) {
+    if (!responderErroMongoose(err, res)) next(err);
+  }
+}
+
+// PATCH /api/pontos/:id/publicacao (Gestor+)
+export async function mudarPublicacao(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const ponto = await encontrarPonto(req, res);
+    if (!ponto) return;
+
+    ponto.publicado = req.body.publicado;
+    await ponto.save();
+
+    res.json({ ponto });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// DELETE /api/pontos/:id (Gestor+)
+export async function remover(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const ponto = await encontrarPonto(req, res);
+    if (!ponto) return;
+
+    await ponto.deleteOne();
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}

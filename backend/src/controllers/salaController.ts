@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
 import Sala from "../models/Sala.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
+import Ponto from "../models/Ponto.js";
 
 // Procura a sala do :id. Se não existir, responde 404 e devolve null.
 async function encontrarSala(req: Request, res: Response) {
@@ -97,8 +98,7 @@ export async function remover(req: Request, res: Response, next: NextFunction): 
     const sala = await encontrarSala(req, res);
     if (!sala) return;
 
-    // O modelo Ponto só chega na T20; até lá conta direto na coleção
-    const totalPontos = await mongoose.connection.collection("pontos").countDocuments({ sala: sala._id });
+    const totalPontos = await Ponto.countDocuments({ sala: sala._id });
     if (totalPontos > 0) {
       res.status(409).json({ erro: "Não é possível remover uma sala com pontos associados." });
       return;
