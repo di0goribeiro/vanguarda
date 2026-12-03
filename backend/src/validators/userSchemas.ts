@@ -1,0 +1,37 @@
+import { z } from "zod";
+
+const perfil = z.enum(["utilizador", "gestor", "admin"], "Perfil inválido.");
+const nome = z.string().trim().min(2, "O nome tem de ter pelo menos 2 letras.").max(50, "O nome é demasiado longo.");
+const email = z.string().trim().pipe(z.email("Email inválido."));
+const password = z
+  .string()
+  .min(8, "A password tem de ter pelo menos 8 caracteres.")
+  .max(72, "A password é demasiado longa.");
+
+// POST /api/users
+export const createUserSchema = z.object({
+  nome,
+  username: z.string().trim().min(3, "O username tem de ter pelo menos 3 caracteres.").max(30, "O username é demasiado longo."),
+  email,
+  password,
+  perfil,
+});
+
+// PATCH /api/users/:id/perfil
+export const changeRoleSchema = z.object({ perfil });
+
+// PUT /api/me
+export const updateProfileSchema = z
+  .object({ nome: nome.optional(), email: email.optional() })
+  .refine((d) => d.nome !== undefined || d.email !== undefined, { error: "Indica o nome ou o email." });
+
+// PUT /api/me/password
+export const changePasswordSchema = z
+  .object({
+    passwordAtual: z.string().min(1, "A password atual é obrigatória."),
+    passwordNova: password,
+  })
+  .refine((d) => d.passwordNova !== d.passwordAtual, {
+    error: "A password nova tem de ser diferente da atual.",
+    path: ["passwordNova"],
+  });

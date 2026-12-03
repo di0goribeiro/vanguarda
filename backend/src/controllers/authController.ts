@@ -1,18 +1,14 @@
 import type { Request, Response, NextFunction } from "express";
-import mongoose from "mongoose";
+import { responderErroMongoose } from "../utils/errosMongoose.js";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 import config from "../config/config.js";
 import type { CookieOptions } from "express";
 import type { TokenPayload } from "../middlewares/auth.js";
+import type { z } from "zod";
+import type { registerSchema } from "../validators/authSchemas.js";
 
-// Dados que aceitamos no registo
-interface RegistoBody {
-  nome: string;
-  username: string;
-  email: string;
-  password: string;
-}
+type RegisterBody = z.infer<typeof registerSchema>;
 
 // Erro do MongoDB quando um campo único se repete
 interface ErroDuplicado {
@@ -99,8 +95,8 @@ export async function logout(req: Request, res: Response, next: NextFunction): P
   }
 }
 
-export async function registo(
-  req: Request<Record<string, string>, unknown, RegistoBody>,
+export async function register(
+  req: Request<Record<string, string>, unknown, RegisterBody>,
   res: Response,
   next: NextFunction
 ): Promise<void> {
@@ -129,11 +125,7 @@ export async function registo(
       return;
     }
     // Erros de validação do modelo
-    if (err instanceof mongoose.Error.ValidationError) {
-      const erros = Object.values(err.errors).map((e) => e.message);
-      res.status(400).json({ erros });
-      return;
-    }
+    if (responderErroMongoose(err, res)) return;
     next(err);
   }
 }
