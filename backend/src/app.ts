@@ -10,6 +10,7 @@ import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import meRoutes from "./routes/meRoutes.js";
 import museuRoutes from "./routes/museuRoutes.js";
+import salaRoutes from "./routes/salaRoutes.js";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/me", meRoutes);
 app.use("/api/museu", museuRoutes);
+app.use("/api/salas", salaRoutes);
 
 
 //Rotas

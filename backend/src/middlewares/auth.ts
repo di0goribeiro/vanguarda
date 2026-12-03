@@ -54,3 +54,12 @@ export function requireRole(...perfis: Perfil[]) {
     next();
   };
 }
+
+// Rotas públicas que mostram mais à equipa: se houver cookie, valida-o; se não houver, segue como visitante
+export async function optionalAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
+  if (typeof req.cookies?.[config.cookieNome] !== "string") {
+    next();
+    return;
+  }
+  await requireAuth(req, res, next);
+}
