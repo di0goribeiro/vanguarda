@@ -74,7 +74,8 @@ vanguarda/
 ```bash
 cd backend
 npm install
-cp .env.example .env    # preencher MONGODB_URI e JWT_SECRET
+cp .env.example .env    # preencher MONGODB_URI, JWT_SECRET e DEMO_PASSWORD
+npm run seed            # cria as contas de demonstração
 npm run dev
 ```
 A API fica em http://localhost:3000 e a documentação em http://localhost:3000/api/docs.
@@ -90,11 +91,13 @@ A aplicação fica em http://localhost:5173.
 
 ## 👤 Contas de demonstração
 
-| Perfil | Email | Password |
+Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
+
+| Perfil | Username | Password |
 | --- | --- | --- |
-| Administrador | _a definir_ | _a definir_ |
-| Gestor | _a definir_ | _a definir_ |
-| Utilizador | _a definir_ | _a definir_ |
+| Administrador | `admin.demo` | valor de `DEMO_PASSWORD` no `.env` |
+| Gestor | `gestor.demo` | valor de `DEMO_PASSWORD` no `.env` |
+| Utilizador | `utilizador.demo` | valor de `DEMO_PASSWORD` no `.env` |
 
 ## 🗺️ Estado
 
