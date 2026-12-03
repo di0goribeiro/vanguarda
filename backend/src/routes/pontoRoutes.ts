@@ -1,0 +1,149 @@
+import { Router } from "express";
+import { listar, obter, criar, atualizar, mudarPublicacao, remover } from "../controllers/pontoController.ts";
+import { optionalAuth, requireAuth, requireRole } from "../middlewares/auth.ts";
+import { validate } from "../middlewares/validate.ts";
+import { pontoSchema, publicacaoSchema } from "../validators/pontoSchemas.ts";
+
+const router = Router();
+
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     PontoDados:
+ *       type: object
+ *       required: [titulo, descricao, categoria, sala]
+ *       properties:
+ *         titulo: { type: string, maxLength: 120, example: "Espada longa" }
+ *         descricao: { type: string, maxLength: 5000, example: "Espada de lâmina reta e dois gumes, com punho comprido para ser usada a duas mãos." }
+ *         categoria:
+ *           type: string
+ *           enum: [armas-brancas, armas-de-arremesso, armaduras, armas-de-fogo, outras]
+ *           example: armas-brancas
+ *         sala: { type: string, description: "Id da sala", example: "COLA_AQUI_O_ID_DA_SALA" }
+ *         imagem:
+ *           type: object
+ *           properties:
+ *             url: { type: string, example: "/uploads/espada-longa.jpg" }
+ *             creditos: { type: string, example: "Foto de Ana Silva, CC BY 4.0" }
+ *         galeria:
+ *           type: array
+ *           maxItems: 10
+ *           items:
+ *             type: object
+ *             required: [url]
+ *             properties:
+ *               url: { type: string, example: "/uploads/espada-punho.jpg" }
+ *               creditos: { type: string, example: "Foto de Ana Silva" }
+ *         videoUrl: { type: string, example: "https://www.youtube.com/watch?v=exemplo" }
+ *         documentos:
+ *           type: array
+ *           maxItems: 5
+ *           items:
+ *             type: object
+ *             required: [nome, url]
+ *             properties:
+ *               nome: { type: string, example: "Ficha da espada" }
+ *               url: { type: string, example: "/uploads/ficha-espada.pdf" }
+ *
+ * /api/pontos:
+ *   get:
+ *     summary: Listar pontos (visitante vê só os publicados de salas publicadas; com sessão vê todos)
+ *     tags: [Pontos]
+ *     responses:
+ *       200:
+ *         description: Lista ordenada por título, com o nome e o piso da sala
+ *   post:
+ *     summary: Criar ponto (Utilizador+). Fica em rascunho.
+ *     tags: [Pontos]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: "#/components/schemas/PontoDados" }
+ *     responses:
+ *       201: { description: Ponto criado (publicado false) }
+ *       400: { description: "Dados inválidos ou sala inexistente" }
+ *       401: { description: Sem sessão }
+ *
+ * /api/pontos/{id}:
+ *   parameters:
+ *     - in: path
+ *       name: id
+ *       required: true
+ *       schema: { type: string }
+ *   get:
+ *     summary: Ver um ponto (rascunho dá 404 ao visitante)
+ *     tags: [Pontos]
+ *     responses:
+ *       200: { description: Ponto }
+ *       404: { description: Ponto não encontrado }
+ *   put:
+ *     summary: Editar ponto (Utilizador só edita rascunhos)
+ *     tags: [Pontos]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: "#/components/schemas/PontoDados" }
+ *     responses:
+ *       200: { description: Ponto guardado }
+ *       400: { description: "Dados inválidos ou sala inexistente" }
+ *       401: { description: Sem sessão }
+ *       403: { description: Utilizador a editar um ponto publicado }
+ *       404: { description: Ponto não encontrado }
+ *   delete:
+ *     summary: Remover ponto (Gestor+)
+ *     tags: [Pontos]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       204: { description: Ponto removido }
+ *       401: { description: Sem sessão }
+ *       403: { description: Sem permissão (Utilizador) }
+ *       404: { description: Ponto não encontrado }
+ *
+ * /api/pontos/{id}/publicacao:
+ *   patch:
+ *     summary: Publicar ou despublicar ponto (Gestor+)
+ *     tags: [Pontos]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [publicado]
+ *             properties:
+ *               publicado: { type: boolean, example: true }
+ *     responses:
+ *       200: { description: Estado alterado }
+ *       400: { description: Dados inválidos }
+ *       401: { description: Sem sessão }
+ *       403:
+ *         description: Sem permissão (Utilizador)
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Não tens permissão para esta operação.
+ *       404: { description: Ponto não encontrado }
+ */
+router.get("/", optionalAuth, listar);
+router.get("/:id", optionalAuth, obter);
+router.post("/", requireAuth, validate(pontoSchema), criar);
+router.put("/:id", requireAuth, validate(pontoSchema), atualizar);
+router.patch("/:id/publicacao", requireAuth, requireRole("gestor", "admin"), validate(publicacaoSchema), mudarPublicacao);
+router.delete("/:id", requireAuth, requireRole("gestor", "admin"), remover);
+
+export default router;
