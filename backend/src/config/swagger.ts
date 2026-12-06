@@ -12,6 +12,33 @@ const specs = swaggerJsdoc({
           name: "token",
         },
       },
+      // Parâmetros comuns das listagens (T21)
+      parameters: {
+        page: {
+          in: "query",
+          name: "page",
+          schema: { type: "integer", minimum: 1, default: 1 },
+          description: "Página",
+        },
+        limit: {
+          in: "query",
+          name: "limit",
+          schema: { type: "integer", minimum: 1, maximum: 50, default: 10 },
+          description: "Resultados por página",
+        },
+        q: {
+          in: "query",
+          name: "q",
+          schema: { type: "string", maxLength: 100 },
+          description: "Pesquisa",
+        },
+        publicado: {
+          in: "query",
+          name: "publicado",
+          schema: { type: "string", enum: ["true", "false"] },
+          description: "Estado (só com sessão; o visitante vê sempre só os publicados)",
+        },
+      },
     },
   },
   apis: ["./src/routes/*.ts", "./src/app.ts"],

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CATEGORIAS } from "../models/Ponto.ts";
+import { paginacao, ordenacao, simNao, idMongo } from "../utils/listagem.js";
 
 // Link para imagem ou PDF: só http(s) ou ficheiros nossos em /uploads/
 const link = z
@@ -57,3 +58,14 @@ export const pontoSchema = z.object({
 export const publicacaoSchema = z.object({
   publicado: z.boolean("O campo publicado tem de ser true ou false."),
 });
+
+// GET /api/pontos?page=1&limit=10&q=espada&sort=-titulo&sala=...&categoria=armaduras&publicado=true
+export const listarPontosSchema = z.object({
+  ...paginacao,
+  sort: ordenacao(["titulo", "categoria", "createdAt", "updatedAt"]),
+  sala: idMongo("A sala é inválida.").optional(),
+  categoria: z.enum(CATEGORIAS, `A categoria tem de ser: ${CATEGORIAS.join(", ")}.`).optional(),
+  publicado: simNao.optional(),
+});
+
+export type ListarPontosQuery = z.infer<typeof listarPontosSchema>;

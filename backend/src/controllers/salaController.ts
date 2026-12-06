@@ -1,8 +1,12 @@
 import type { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
+import type { QueryFilter } from "mongoose";
 import Sala from "../models/Sala.js";
+import type { ISala } from "../models/Sala.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
 import Ponto from "../models/Ponto.js";
+import { paginar, escaparRegex } from "../utils/listagem.js";
+import type { ListarSalasQuery } from "../validators/salaSchemas.js";
 
 // Procura a sala do :id. Se não existir, responde 404 e devolve null.
 async function encontrarSala(req: Request, res: Response) {
@@ -12,16 +16,21 @@ async function encontrarSala(req: Request, res: Response) {
   return sala;
 }
 
-// Visitante (sem sessão) só vê salas publicadas
-function filtroVisivel(req: Request) {
-  return req.user ? {} : { publicado: true };
-}
-
-// GET /api/salas
+// GET /api/salas (com paginação, pesquisa, filtros e ordenação)
 export async function listar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const salas = await Sala.find(filtroVisivel(req)).sort({ piso: 1, nome: 1 });
-    res.json({ salas });
+    const { page, limit, q, sort, piso, publicado } = res.locals.query as ListarSalasQuery;
+
+    const filtro: QueryFilter<ISala> = {};
+    if (q) filtro.nome = { $regex: escaparRegex(q), $options: "i" }; // parte do nome, sem ligar a maiúsculas
+    if (piso !== undefined) filtro.piso = piso;
+    if (publicado !== undefined) filtro.publicado = publicado;
+
+    // Visitante (sem sessão) só vê salas publicadas
+    if (!req.user) filtro.publicado = true;
+
+    const { itens, ...paginas } = await paginar(Sala, filtro, { page, limit, sort: sort ?? "piso nome" });
+    res.json({ salas: itens, ...paginas });
   } catch (err) {
     next(err);
   }

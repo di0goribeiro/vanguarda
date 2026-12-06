@@ -2,7 +2,7 @@ import { Router } from "express";
 import { listar, obter, criar, atualizar, mudarPublicacao, remover } from "../controllers/pontoController.ts";
 import { optionalAuth, requireAuth, requireRole } from "../middlewares/auth.ts";
 import { validate } from "../middlewares/validate.ts";
-import { pontoSchema, publicacaoSchema } from "../validators/pontoSchemas.ts";
+import { pontoSchema, publicacaoSchema, listarPontosSchema } from "../validators/pontoSchemas.ts";
 
 const router = Router();
 
@@ -50,9 +50,39 @@ const router = Router();
  *   get:
  *     summary: Listar pontos (visitante vê só os publicados de salas publicadas; com sessão vê todos)
  *     tags: [Pontos]
+ *     parameters:
+ *       - $ref: "#/components/parameters/page"
+ *       - $ref: "#/components/parameters/limit"
+ *       - $ref: "#/components/parameters/q"
+ *       - in: query
+ *         name: sort
+ *         schema:
+ *           type: string
+ *           enum: [titulo, -titulo, categoria, -categoria, createdAt, -createdAt, updatedAt, -updatedAt]
+ *           default: titulo
+ *         description: "Ordenação (o - é decrescente)"
+ *       - in: query
+ *         name: sala
+ *         schema: { type: string }
+ *         description: Id da sala
+ *       - in: query
+ *         name: categoria
+ *         schema:
+ *           type: string
+ *           enum: [armas-brancas, armas-de-arremesso, armaduras, armas-de-fogo, outras]
+ *       - $ref: "#/components/parameters/publicado"
  *     responses:
  *       200:
- *         description: Lista ordenada por título, com o nome e o piso da sala
+ *         description: "Uma página de pontos, com o nome e o piso da sala"
+ *         content:
+ *           application/json:
+ *             example:
+ *               pontos: []
+ *               total: 6
+ *               pagina: 1
+ *               limite: 10
+ *               totalPaginas: 1
+ *       400: { description: "Parâmetros inválidos (ex.: limit=500)" }
  *   post:
  *     summary: Criar ponto (Utilizador+). Fica em rascunho.
  *     tags: [Pontos]
@@ -139,7 +169,7 @@ const router = Router();
  *               erro: Não tens permissão para esta operação.
  *       404: { description: Ponto não encontrado }
  */
-router.get("/", optionalAuth, listar);
+router.get("/", optionalAuth, validate(listarPontosSchema, "query"), listar);
 router.get("/:id", optionalAuth, obter);
 router.post("/", requireAuth, validate(pontoSchema), criar);
 router.put("/:id", requireAuth, validate(pontoSchema), atualizar);
