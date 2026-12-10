@@ -4,10 +4,14 @@ import { paginacao, ordenacao } from "../utils/listagem.js";
 const perfil = z.enum(["utilizador", "gestor", "admin"], "Perfil inválido.");
 const nome = z.string().trim().min(2, "O nome tem de ter pelo menos 2 letras.").max(50, "O nome é demasiado longo.");
 const email = z.string().trim().pipe(z.email("Email inválido."));
-const password = z
+
+// Regras da password (registo, contas criadas pelo Administrador e alterar password)
+export const password = z
   .string()
   .min(8, "A password tem de ter pelo menos 8 caracteres.")
-  .max(72, "A password é demasiado longa.");
+  .max(72, "A password é demasiado longa.")
+  .regex(/[A-Za-z]/, "A password tem de ter pelo menos uma letra.")
+  .regex(/[0-9]/, "A password tem de ter pelo menos um número.");
 
 // POST /api/users
 export const createUserSchema = z.object({
@@ -37,7 +41,7 @@ export const changePasswordSchema = z
     path: ["passwordNova"],
   });
 
-  // GET /api/users?page=1&limit=10&q=ana&sort=-createdAt&perfil=gestor&estado=pendente
+// GET /api/users?page=1&limit=10&q=ana&sort=-createdAt&perfil=gestor&estado=pendente
 export const listarUsersSchema = z.object({
   ...paginacao,
   sort: ordenacao(["nome", "username", "createdAt"]),

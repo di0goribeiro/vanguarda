@@ -4,8 +4,9 @@ import { MemoryRouter } from "react-router";
 import { ThemeProvider, CHAVE_TEMA } from "../src/contexts/ThemeProvider";
 import { AuthContext, type AuthValor } from "../src/contexts/AuthContext";
 import AppRoutes from "../src/routes/AppRoutes";
+import { sessaoFalsa } from "./sessaoFalsa";
 
-const semSessao: AuthValor = { user: null, aCarregar: false };
+const semSessao = sessaoFalsa(null);
 
 // Abre a app num endereço, com o ThemeProvider verdadeiro (usa o localStorage do jsdom)
 function abrir(endereco: string, sessao: AuthValor = semSessao) {
@@ -111,10 +112,14 @@ describe("Tema claro/escuro", () => {
   });
 
   it("o botão do tema está no backoffice com sessão", () => {
-    const sessao: AuthValor = {
-      user: { _id: "1", nome: "Conta Teste", username: "teste", email: "teste@example.com", perfil: "gestor", estado: "ativa" },
-      aCarregar: false,
-    };
+        const sessao = sessaoFalsa({
+      _id: "1",
+      nome: "Conta Teste",
+      username: "teste",
+      email: "teste@example.com",
+      perfil: "gestor",
+      estado: "ativa",
+    });
     abrir("/backoffice/dashboard", sessao);
 
     fireEvent.click(screen.getByRole("button", { name: "Mudar para tema escuro" }));
