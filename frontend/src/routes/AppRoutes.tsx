@@ -7,6 +7,8 @@ import BackofficeLayout from "../components/layouts/BackofficeLayout";
 import EmConstrucao from "../pages/EmConstrucao";
 import NaoEncontrado from "../pages/NaoEncontrado";
 import Login from "../pages/backoffice/Login";
+import Registo from "../pages/backoffice/Registo";
+import Perfil from "../pages/backoffice/Perfil";
 
 // Primeira página do backoffice: o Utilizador não tem dashboard
 function InicioBackoffice() {
@@ -37,13 +39,13 @@ export default function AppRoutes() {
 
       {/* Backoffice: login e registo são públicos */}
       <Route path="/backoffice/login" element={<Login />} />
-      <Route path="/backoffice/registo" element={<EmConstrucao titulo="Pedir registo" />} />
+      <Route path="/backoffice/registo" element={<Registo />} />
 
       {/* Backoffice: precisa de sessão (Utilizador, Gestor ou Administrador) */}
       <Route element={<RotaProtegida perfis={TODOS_OS_PERFIS} />}>
         <Route path="/backoffice" element={<BackofficeLayout />}>
           <Route index element={<InicioBackoffice />} />
-          <Route path="perfil" element={<EmConstrucao titulo="O meu perfil" />} />
+          <Route path="perfil" element={<Perfil />} />
           <Route path="salas" element={<EmConstrucao titulo="Salas" />} />
           <Route path="pontos" element={<EmConstrucao titulo="Pontos de interesse" />} />
           <Route path="pontos/:id" element={<EmConstrucao titulo="Editar ponto" />} />

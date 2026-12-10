@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { AuthContext, type AuthValor } from "../src/contexts/AuthContext";
 import AppRoutes from "../src/routes/AppRoutes";
 import type { Perfil, User } from "../src/types/user";
+import { sessaoFalsa } from "./sessaoFalsa";
 
 // Conta falsa com o perfil pedido
 function conta(perfil: Perfil): User {
@@ -28,7 +29,7 @@ function abrir(endereco: string, sessao: AuthValor) {
   );
 }
 
-const semSessao: AuthValor = { user: null, aCarregar: false };
+const semSessao = sessaoFalsa(null);
 
 describe("Rotas protegidas", () => {
   it("rota de Gestor sem sessão redireciona para o login", () => {
@@ -48,41 +49,41 @@ describe("Rotas protegidas", () => {
   );
 
   it("enquanto verifica a sessão não redireciona", () => {
-    abrir("/backoffice/dashboard", { user: null, aCarregar: true });
+    abrir("/backoffice/dashboard", sessaoFalsa(null, true));
 
     expect(screen.getByText("A carregar…")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Iniciar sessão" })).not.toBeInTheDocument();
   });
 
   it("Utilizador não abre rotas de Gestor", () => {
-    abrir("/backoffice/dashboard", { user: conta("utilizador"), aCarregar: false });
+    abrir("/backoffice/dashboard", sessaoFalsa(conta("utilizador")));
     expect(screen.getByRole("heading", { name: "Sem permissão" })).toBeInTheDocument();
   });
 
   it.each<Perfil>(["gestor", "admin"])("%s abre o dashboard", (perfil) => {
-    abrir("/backoffice/dashboard", { user: conta(perfil), aCarregar: false });
+    abrir("/backoffice/dashboard", sessaoFalsa(conta(perfil)));
     expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
   });
 
   it("Gestor não abre rotas de Administrador", () => {
-    abrir("/backoffice/contas", { user: conta("gestor"), aCarregar: false });
+    abrir("/backoffice/contas", sessaoFalsa(conta("gestor")));
     expect(screen.getByRole("heading", { name: "Sem permissão" })).toBeInTheDocument();
   });
 
   it("Administrador abre a gestão de contas", () => {
-    abrir("/backoffice/contas", { user: conta("admin"), aCarregar: false });
+    abrir("/backoffice/contas", sessaoFalsa(conta("admin")));
     expect(screen.getByRole("heading", { name: "Contas" })).toBeInTheDocument();
   });
 
   it("Utilizador entra no backoffice pelos pontos", () => {
-    abrir("/backoffice", { user: conta("utilizador"), aCarregar: false });
+    abrir("/backoffice", sessaoFalsa(conta("utilizador")));
     expect(screen.getByRole("heading", { name: "Pontos de interesse" })).toBeInTheDocument();
   });
 });
 
 describe("Menu do backoffice", () => {
   it("Utilizador não vê opções de Gestor nem de Administrador", () => {
-    abrir("/backoffice/pontos", { user: conta("utilizador"), aCarregar: false });
+    abrir("/backoffice/pontos", sessaoFalsa(conta("utilizador")));
 
     expect(screen.getByRole("link", { name: "Salas" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Dashboard" })).not.toBeInTheDocument();
@@ -90,7 +91,7 @@ describe("Menu do backoffice", () => {
   });
 
   it("Gestor vê o Dashboard mas não as Contas", () => {
-    abrir("/backoffice/pontos", { user: conta("gestor"), aCarregar: false });
+    abrir("/backoffice/pontos", sessaoFalsa(conta("gestor")));
 
     expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Contas" })).not.toBeInTheDocument();

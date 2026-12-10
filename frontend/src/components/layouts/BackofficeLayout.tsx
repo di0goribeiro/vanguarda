@@ -28,7 +28,7 @@ const MENU: ItemMenu[] = [
 // Layout do backoffice.
 // PC: menu lateral escuro. Telemóvel: o menu abre com o botão do topo.
 export default function BackofficeLayout() {
-  const { user } = useAuth();
+  const { user, sair } = useAuth();
   const [menuAberto, setMenuAberto] = useState(false);
 
   // Este layout só aparece com sessão (RotaProtegida), mas o TypeScript não sabe
@@ -71,10 +71,14 @@ export default function BackofficeLayout() {
             </NavLink>
           ))}
 
-          {/* O botão "Sair" é ligado à API na T27 */}
           <div className="bo-conta">
             <NavLink to="/backoffice/perfil">{user.nome}</NavLink>
-            <span>{NOMES_PERFIS[user.perfil]}</span>
+            <span>
+              {NOMES_PERFIS[user.perfil]} ·{" "}
+              <button type="button" className="botao-link" onClick={sair}>
+                Sair
+              </button>
+            </span>
           </div>
         </nav>
       </aside>
