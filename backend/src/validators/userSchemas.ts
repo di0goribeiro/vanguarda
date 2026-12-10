@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paginacao, ordenacao } from "../utils/listagem.js";
 
 const perfil = z.enum(["utilizador", "gestor", "admin"], "Perfil inválido.");
 const nome = z.string().trim().min(2, "O nome tem de ter pelo menos 2 letras.").max(50, "O nome é demasiado longo.");
@@ -35,3 +36,13 @@ export const changePasswordSchema = z
     error: "A password nova tem de ser diferente da atual.",
     path: ["passwordNova"],
   });
+
+  // GET /api/users?page=1&limit=10&q=ana&sort=-createdAt&perfil=gestor&estado=pendente
+export const listarUsersSchema = z.object({
+  ...paginacao,
+  sort: ordenacao(["nome", "username", "createdAt"]),
+  perfil: perfil.optional(),
+  estado: z.enum(["pendente", "ativa", "desativada"], "Estado inválido.").optional(),
+});
+
+export type ListarUsersQuery = z.infer<typeof listarUsersSchema>;

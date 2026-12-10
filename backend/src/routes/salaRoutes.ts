@@ -2,7 +2,7 @@ import { Router } from "express";
 import { listar, obter, criar, atualizar, mudarPublicacao, remover } from "../controllers/salaController.js";
 import { optionalAuth, requireAuth, requireRole } from "../middlewares/auth.js";
 import { validate } from "../middlewares/validate.js";
-import { salaSchema, publicacaoSchema } from "../validators/salaSchemas.js";
+import { salaSchema, publicacaoSchema, listarSalasSchema } from "../validators/salaSchemas.js";
 
 const router = Router();
 
@@ -25,11 +25,34 @@ const router = Router();
  *
  * /api/salas:
  *   get:
- *     summary: Listar salas (visitante vê só as publicadas; com sessão vê todas)
+  *     summary: Listar salas (visitante vê só as publicadas; com sessão vê todas)
  *     tags: [Salas]
+ *     parameters:
+ *       - $ref: "#/components/parameters/page"
+ *       - $ref: "#/components/parameters/limit"
+ *       - $ref: "#/components/parameters/q"
+ *       - in: query
+ *         name: sort
+ *         schema:
+ *           type: string
+ *           enum: [nome, -nome, piso, -piso, createdAt, -createdAt, updatedAt, -updatedAt]
+ *         description: "Ordenação (o - é decrescente). Sem sort: piso e nome"
+ *       - in: query
+ *         name: piso
+ *         schema: { type: integer, minimum: -2, maximum: 10 }
+ *       - $ref: "#/components/parameters/publicado"
  *     responses:
  *       200:
- *         description: Lista ordenada por piso e nome
+ *         description: Uma página de salas
+ *         content:
+ *           application/json:
+ *             example:
+ *               salas: []
+ *               total: 3
+ *               pagina: 1
+ *               limite: 10
+ *               totalPaginas: 1
+ *       400: { description: Parâmetros inválidos }
  *   post:
  *     summary: Criar sala (Utilizador+). Fica em rascunho.
  *     tags: [Salas]
@@ -117,7 +140,7 @@ const router = Router();
  *       403: { description: Sem permissão (Utilizador) }
  *       404: { description: Sala não encontrada }
  */
-router.get("/", optionalAuth, listar);
+router.get("/", optionalAuth, validate(listarSalasSchema, "query"), listar);
 router.get("/:id", optionalAuth, obter);
 router.post("/", requireAuth, validate(salaSchema), criar);
 router.put("/:id", requireAuth, validate(salaSchema), atualizar);

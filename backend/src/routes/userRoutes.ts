@@ -2,7 +2,7 @@ import { Router } from "express";
 import { listar, criar, aprovar, rejeitar, mudarPerfil, desativar, reativar } from "../controllers/userController.js";
 import { requireAuth, requireRole } from "../middlewares/auth.js";
 import { validate } from "../middlewares/validate.js";
-import { createUserSchema, changeRoleSchema } from "../validators/userSchemas.ts";
+import { createUserSchema, changeRoleSchema, listarUsersSchema } from "../validators/userSchemas.ts";
 
 const router = Router();
 
@@ -13,13 +13,42 @@ router.use(requireAuth, requireRole("admin"));
  * @swagger
  * /api/users:
  *   get:
- *     summary: Lista todas as contas (só Administrador)
+ *     summary: Listar contas (só Administrador)
  *     tags: [Contas]
  *     security:
  *       - cookieAuth: []
+ *     parameters:
+ *       - $ref: "#/components/parameters/page"
+ *       - $ref: "#/components/parameters/limit"
+ *       - in: query
+ *         name: q
+ *         schema: { type: string, maxLength: 100 }
+ *         description: Pesquisa no nome, username ou email
+ *       - in: query
+ *         name: sort
+ *         schema:
+ *           type: string
+ *           enum: [nome, -nome, username, -username, createdAt, -createdAt]
+ *           default: -createdAt
+ *       - in: query
+ *         name: perfil
+ *         schema: { type: string, enum: [utilizador, gestor, admin] }
+ *       - in: query
+ *         name: estado
+ *         schema: { type: string, enum: [pendente, ativa, desativada] }
  *     responses:
  *       200:
- *         description: Lista de contas
+ *         description: Uma página de contas
+ *         content:
+ *           application/json:
+ *             example:
+ *               users: []
+ *               total: 3
+ *               pagina: 1
+ *               limite: 10
+ *               totalPaginas: 1
+ *       400:
+ *         description: Parâmetros inválidos
  *       401:
  *         description: Sem sessão
  *       403:
@@ -29,19 +58,11 @@ router.use(requireAuth, requireRole("admin"));
  *             example:
  *               erro: Não tens permissão para esta operação.
  */
-router.get("/", listar);
+router.get("/", validate(listarUsersSchema, "query"), listar);
 
 /**
  * @swagger
  * /api/users:
- *   get:
- *     tags: [Contas]
- *     summary: Listar contas (Admin)
- *     security: [{ cookieAuth: [] }]
- *     responses:
- *       200: { description: Lista de contas }
- *       401: { description: Sem sessão }
- *       403: { description: Sem permissão }
  *   post:
  *     tags: [Contas]
  *     summary: Criar conta (Admin)
@@ -59,7 +80,7 @@ router.get("/", listar);
  *               email: { type: string, example: ana@vanguarda.pt }
  *               password: { type: string, example: Password123 }
  *               perfil: { type: string, enum: [utilizador, gestor, admin] }
-*     responses:
+ *     responses:
  *       201: { description: Conta criada e ativa }
  *       400:
  *         description: Dados inválidos

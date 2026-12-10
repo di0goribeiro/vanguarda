@@ -1,8 +1,12 @@
 import type { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
+import type { QueryFilter } from "mongoose";
 import Ponto from "../models/Ponto.js";
+import type { IPonto } from "../models/Ponto.js";
 import Sala from "../models/Sala.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
+import { paginar } from "../utils/listagem.js";
+import type { ListarPontosQuery } from "../validators/pontoSchemas.js";
 
 // Procura o ponto do :id. Se não existir, responde 404 e devolve null.
 async function encontrarPonto(req: Request, res: Response) {
@@ -36,19 +40,32 @@ async function salaExiste(salaId: string, res: Response) {
   return Boolean(existe);
 }
 
-// GET /api/pontos
+// GET /api/pontos (com paginação, pesquisa, filtros e ordenação)
 export async function listar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    let filtro = {};
+    const { page, limit, q, sort, sala, categoria, publicado } = res.locals.query as ListarPontosQuery;
 
-    // Visitante: só pontos publicados de salas publicadas
+    const filtro: QueryFilter<IPonto> = {};
+    if (q) filtro.$text = { $search: q }; // usa o índice de texto (título e descrição)
+    if (sala) filtro.sala = sala;
+    if (categoria) filtro.categoria = categoria;
+    if (publicado !== undefined) filtro.publicado = publicado;
+
+    // Visitante: só pontos publicados de salas publicadas (o filtro "publicado" não conta)
     if (!req.user) {
-      const salasPublicadas = await Sala.find({ publicado: true }).distinct("_id");
-      filtro = { publicado: true, sala: { $in: salasPublicadas } };
+      const filtroSalas = sala ? { _id: sala, publicado: true } : { publicado: true };
+      const salasPublicadas = await Sala.find(filtroSalas).distinct("_id");
+      filtro.publicado = true;
+      filtro.sala = { $in: salasPublicadas };
     }
 
-    const pontos = await Ponto.find(filtro).populate("sala", "nome piso").sort({ titulo: 1 });
-    res.json({ pontos });
+    const { itens, ...paginas } = await paginar(Ponto, filtro, {
+      page,
+      limit,
+      sort: sort ?? "titulo",
+      populate: { path: "sala", select: "nome piso" },
+    });
+    res.json({ pontos: itens, ...paginas });
   } catch (err) {
     next(err);
   }

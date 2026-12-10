@@ -1,8 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
+import type { QueryFilter } from "mongoose";
 import User from "../models/User.js";
 import type { IUser } from "../models/User.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
+import { paginar, escaparRegex } from "../utils/listagem.js";
+import type { ListarUsersQuery } from "../validators/userSchemas.js";
 
 type Perfil = IUser["perfil"];
 const PERFIS: Perfil[] = ["utilizador", "gestor", "admin"];
@@ -26,10 +29,22 @@ async function obterConta(req: Request, res: Response) {
   return user;
 }
 
+// GET /api/users (com paginação, pesquisa, filtros e ordenação)
 export async function listar(_req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const users = await User.find().sort({ createdAt: -1 });
-    res.json({ users });
+    const { page, limit, q, sort, perfil, estado } = res.locals.query as ListarUsersQuery;
+
+    const filtro: QueryFilter<IUser> = {};
+    if (q) {
+      // Procura parte do texto no nome, username ou email
+      const texto = { $regex: escaparRegex(q), $options: "i" };
+      filtro.$or = [{ nome: texto }, { username: texto }, { email: texto }];
+    }
+    if (perfil) filtro.perfil = perfil;
+    if (estado) filtro.estado = estado;
+
+    const { itens, ...paginas } = await paginar(User, filtro, { page, limit, sort: sort ?? "-createdAt" });
+    res.json({ users: itens, ...paginas });
   } catch (err) {
     next(err);
   }

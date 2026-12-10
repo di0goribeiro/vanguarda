@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paginacao, ordenacao, simNao } from "../utils/listagem.js";
 
 // Texto opcional: aceita vazio ("") para limpar o campo
 const textoOpcional = (max: number) =>
@@ -39,3 +40,18 @@ export const salaSchema = z.object({
 export const publicacaoSchema = z.object({
   publicado: z.boolean("O campo publicado tem de ser true ou false."),
 });
+
+// GET /api/salas?page=1&limit=10&q=armaduras&sort=nome&piso=1&publicado=true
+export const listarSalasSchema = z.object({
+  ...paginacao,
+  sort: ordenacao(["nome", "piso", "createdAt", "updatedAt"]),
+  piso: z.coerce
+    .number("O piso tem de ser um número.")
+    .int("O piso tem de ser um número inteiro.")
+    .min(-2, "O piso mínimo é -2.")
+    .max(10, "O piso máximo é 10.")
+    .optional(),
+  publicado: simNao.optional(),
+});
+
+export type ListarSalasQuery = z.infer<typeof listarSalasSchema>;
