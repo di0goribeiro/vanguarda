@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router";
+import BotaoTema from "../../components/BotaoTema";
 
 // Página de login. 
 export default function Login() {
@@ -9,6 +10,9 @@ export default function Login() {
 
   return (
     <main className="pagina pagina-solta">
+      <div className="canto">
+        <BotaoTema />
+      </div>
       <img src="/logo.svg" alt="" width="64" height="64" />
       <h1>Iniciar sessão</h1>
       {de && <p className="aviso">Inicia sessão para abrir {de}.</p>}

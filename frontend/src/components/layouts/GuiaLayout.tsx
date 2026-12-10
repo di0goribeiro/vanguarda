@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
+import BotaoTema from "../BotaoTema";
 
 // Layout do guia do visitante.
 // Telemóvel: separadores no topo. PC (>= 1024 px): menu lateral à esquerda.
@@ -15,6 +16,7 @@ export default function GuiaLayout() {
             Vanguarda
           </Link>
           <div className="topo-acoes">
+            <BotaoTema />
             <Link className="botao-icone" to="/guia/carrinho" aria-label="Carrinho">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M5 8h14l-1 12H6z" />

@@ -1,4 +1,4 @@
-/* Cores das mockups v2 (tema claro). O tema escuro entra na T26. */
+/* Cores das mockups v2. Tema claro por defeito. */
 :root {
   --bg: #f5f1e8;
   --fg: #1f1b16;
@@ -6,16 +6,47 @@
   --line: #e2dacb;
   --line2: #cfc5b3;
   --mut: #5c554b;
+  --txt2: #4a443b;
   --acc: #7a4a1e;
   --accfg: #ffffff;
   --tag: #eadfcb;
   --tagfg: #5a3412;
+  --img: #2b2620;
+  --imgfg: #e8e0d0;
+  --ok: #e3f0e5;
+  --okfg: #25562e;
   --warn: #fbebd0;
   --warnfg: #7a4a00;
+
+  /* Diz ao browser para usar campos, barras de deslocamento, etc. claros */
+  color-scheme: light;
 
   font-family: Inter, system-ui, "Segoe UI", Roboto, sans-serif;
   color: var(--fg);
   background: var(--bg);
+}
+
+/* Tema escuro (mockup m-inicio-escuro). O ThemeProvider põe data-tema="escuro" no <html>. */
+:root[data-tema="escuro"] {
+  --bg: #17140f;
+  --fg: #f2ede4;
+  --card: #231f19;
+  --line: #3a342b;
+  --line2: #4a4237;
+  --mut: #b9af9f;
+  --txt2: #cfc6b8;
+  --acc: #d29a5c;
+  --accfg: #17140f;
+  --tag: #3a2e20;
+  --tagfg: #e9c9a0;
+  --img: #0e0c09;
+  --imgfg: #cfc6b8;
+  --ok: #1e3322;
+  --okfg: #9fd3a8;
+  --warn: #3a2e14;
+  --warnfg: #f0c977;
+
+  color-scheme: dark;
 }
 
 * {
@@ -105,6 +136,13 @@ h1 {
 
 .pagina-solta .botao {
   align-self: center;
+}
+
+/* Botão do tema no canto das páginas sem layout (login) */
+.canto {
+  position: fixed;
+  top: 12px;
+  right: 12px;
 }
 
 .a-carregar {
@@ -210,6 +248,12 @@ h1 {
   color: #f2ede4;
 }
 
+/* No tema escuro, a barra do backoffice fica com a cor dos cartões para se distinguir do fundo */
+:root[data-tema="escuro"] .bo-barra {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
 .bo-barra .botao-icone {
   background: transparent;
   color: #f2ede4;
@@ -272,6 +316,11 @@ h1 {
   .bo {
     flex-direction: row;
   }
+  
+  /* A barra tem 240 px: os botões do topo passam para a linha de baixo do logótipo */
+  .topo {
+    flex-wrap: wrap;
+  }
 
   .guia-barra,
   .bo-barra {
@@ -280,6 +329,11 @@ h1 {
     display: flex;
     flex-direction: column;
     padding: 12px 0;
+  }
+
+  :root[data-tema="escuro"] .bo-barra {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
   }
 
   .guia-barra {
