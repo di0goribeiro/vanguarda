@@ -10,13 +10,9 @@ export interface TokenPayload {
   tokenVersion: number;
 }
 
-export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const token: unknown = req.cookies?.[config.cookieNome];
-
-  if (typeof token !== "string") {
-    res.status(401).json({ erro: "Sessão em falta. Faz login." });
-    return;
-  }
+// Valida o token e devolve a conta. Devolve null se o token não servir.
+async function contaDoToken(token: unknown) {
+  if (typeof token !== "string") return null;
 
   try {
     // Verifica a assinatura e a expiração
@@ -25,17 +21,31 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     const user = await User.findById(dados.id).select("+tokenVersion");
 
     // Conta apagada, não ativa, ou sessão terminada no logout
-    if (!user || user.estado !== "ativa" || user.tokenVersion !== dados.tokenVersion) {
-      res.status(401).json({ erro: "Sessão inválida ou expirada." });
-      return;
-    }
+    if (!user || user.estado !== "ativa" || user.tokenVersion !== dados.tokenVersion) return null;
 
-    req.user = { id: user.id, perfil: user.perfil };
-    next();
+    return user;
   } catch {
     // Token expirado ou alterado
-    res.status(401).json({ erro: "Sessão inválida ou expirada." });
+    return null;
   }
+}
+
+export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const token: unknown = req.cookies?.[config.cookieNome];
+
+  if (typeof token !== "string") {
+    res.status(401).json({ erro: "Sessão em falta. Faz login." });
+    return;
+  }
+
+  const user = await contaDoToken(token);
+  if (!user) {
+    res.status(401).json({ erro: "Sessão inválida ou expirada." });
+    return;
+  }
+
+  req.user = { id: user.id, perfil: user.perfil };
+  next();
 }
 
 type Perfil = IUser["perfil"];
@@ -55,11 +65,10 @@ export function requireRole(...perfis: Perfil[]) {
   };
 }
 
-// Rotas públicas que mostram mais à equipa: se houver cookie, valida-o; se não houver, segue como visitante
-export async function optionalAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
-  if (typeof req.cookies?.[config.cookieNome] !== "string") {
-    next();
-    return;
-  }
-  await requireAuth(req, res, next);
+// Rotas públicas que mostram mais à equipa (ex.: rascunhos).
+// Sessão válida: segue com req.user. Sem cookie, ou cookie inválido/expirado: segue como visitante.
+export async function optionalAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  const user = await contaDoToken(req.cookies?.[config.cookieNome]);
+  if (user) req.user = { id: user.id, perfil: user.perfil };
+  next();
 }
