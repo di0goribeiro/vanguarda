@@ -12,7 +12,7 @@ const specs = swaggerJsdoc({
           name: "token",
         },
       },
-      // Parâmetros comuns das listagens (T21)
+      // Parâmetros comuns das listagens 
       parameters: {
         page: {
           in: "query",
