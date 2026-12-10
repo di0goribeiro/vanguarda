@@ -1,9 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
+import QRCode from "qrcode";
 import type { QueryFilter } from "mongoose";
 import Ponto from "../models/Ponto.js";
 import type { IPonto } from "../models/Ponto.js";
 import Sala from "../models/Sala.js";
+import config from "../config/config.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
 import { paginar } from "../utils/listagem.js";
 import type { ListarPontosQuery } from "../validators/pontoSchemas.js";
@@ -155,6 +157,32 @@ export async function remover(req: Request, res: Response, next: NextFunction): 
 
     await ponto.deleteOne();
     res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Endereço da página pública do ponto no guia 
+export function urlPublicaPonto(id: string) {
+  return new URL(`/guia/pontos/${id}`, config.frontendUrl).href;
+}
+
+// GET /api/pontos/:id/qrcode (Utilizador+). Devolve o QR Code em PNG para descarregar.
+// Também funciona com rascunhos: o QR pode ser impresso antes de o ponto ser publicado.
+export async function gerarQrCode(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const ponto = await encontrarPonto(req, res);
+    if (!ponto) return;
+
+    const png = await QRCode.toBuffer(urlPublicaPonto(ponto.id), {
+      type: "png",
+      width: 512, // píxeis, chega para imprimir
+      margin: 4, // margem branca à volta (ajuda a câmara a ler)
+      errorCorrectionLevel: "M", // ainda lê com ~15% do código estragado
+    });
+
+    res.attachment(`qrcode-ponto-${ponto.id}.png`); // faz o browser descarregar o ficheiro
+    res.type("png").send(png);
   } catch (err) {
     next(err);
   }
