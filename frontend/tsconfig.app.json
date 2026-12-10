@@ -22,5 +22,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "tests/rotas.test.tsx", "tests/setup.ts"]
+  "include": ["src", "tests"]
 }

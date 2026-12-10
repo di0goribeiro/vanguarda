@@ -1,0 +1,73 @@
+import { Navigate, Route, Routes } from "react-router";
+import { useAuth } from "../hooks/useAuth";
+import { GESTOR_OU_ADMIN, SO_ADMIN, TODOS_OS_PERFIS } from "../types/user";
+import RotaProtegida from "./RotaProtegida";
+import GuiaLayout from "../components/layouts/GuiaLayout";
+import BackofficeLayout from "../components/layouts/BackofficeLayout";
+import EmConstrucao from "../pages/EmConstrucao";
+import NaoEncontrado from "../pages/NaoEncontrado";
+import Login from "../pages/backoffice/Login";
+
+// Primeira página do backoffice: o Utilizador não tem dashboard
+function InicioBackoffice() {
+  const { user } = useAuth();
+  const destino = user?.perfil === "utilizador" ? "pontos" : "dashboard";
+  return <Navigate to={destino} replace />;
+}
+
+// Todas as rotas da app. As páginas "EmConstrucao" são trocadas nas próximas tarefas.
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/guia" replace />} />
+
+      {/* Guia do visitante: público, só mostra conteúdo publicado */}
+      <Route path="/guia" element={<GuiaLayout />}>
+        <Route index element={<EmConstrucao titulo="Início" />} />
+        <Route path="salas" element={<EmConstrucao titulo="Salas" />} />
+        <Route path="pontos/:id" element={<EmConstrucao titulo="Ponto de interesse" />} />
+        <Route path="percursos" element={<EmConstrucao titulo="Percursos" />} />
+        <Route path="percursos/:id" element={<EmConstrucao titulo="Percurso" />} />
+        <Route path="loja" element={<EmConstrucao titulo="Loja" />} />
+        <Route path="carrinho" element={<EmConstrucao titulo="Carrinho" />} />
+        <Route path="encomendas" element={<EmConstrucao titulo="As minhas encomendas" />} />
+        <Route path="chat" element={<EmConstrucao titulo="Chat" />} />
+        <Route path="visita" element={<EmConstrucao titulo="A minha visita" />} />
+      </Route>
+
+      {/* Backoffice: login e registo são públicos */}
+      <Route path="/backoffice/login" element={<Login />} />
+      <Route path="/backoffice/registo" element={<EmConstrucao titulo="Pedir registo" />} />
+
+      {/* Backoffice: precisa de sessão (Utilizador, Gestor ou Administrador) */}
+      <Route element={<RotaProtegida perfis={TODOS_OS_PERFIS} />}>
+        <Route path="/backoffice" element={<BackofficeLayout />}>
+          <Route index element={<InicioBackoffice />} />
+          <Route path="perfil" element={<EmConstrucao titulo="O meu perfil" />} />
+          <Route path="salas" element={<EmConstrucao titulo="Salas" />} />
+          <Route path="pontos" element={<EmConstrucao titulo="Pontos de interesse" />} />
+          <Route path="pontos/:id" element={<EmConstrucao titulo="Editar ponto" />} />
+          <Route path="percursos" element={<EmConstrucao titulo="Percursos" />} />
+          <Route path="desafios" element={<EmConstrucao titulo="Desafios" />} />
+          <Route path="chat" element={<EmConstrucao titulo="Chat" />} />
+
+          {/* Só Gestor e Administrador */}
+          <Route element={<RotaProtegida perfis={GESTOR_OU_ADMIN} />}>
+            <Route path="dashboard" element={<EmConstrucao titulo="Dashboard" />} />
+            <Route path="produtos" element={<EmConstrucao titulo="Produtos" />} />
+            <Route path="encomendas" element={<EmConstrucao titulo="Encomendas" />} />
+            <Route path="satisfacao" element={<EmConstrucao titulo="Satisfação" />} />
+          </Route>
+
+          {/* Só Administrador */}
+          <Route element={<RotaProtegida perfis={SO_ADMIN} />}>
+            <Route path="museu" element={<EmConstrucao titulo="Dados do museu" />} />
+            <Route path="contas" element={<EmConstrucao titulo="Contas" />} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NaoEncontrado />} />
+    </Routes>
+  );
+}
