@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { listar, obter, criar, atualizar, mudarPublicacao, remover } from "../controllers/pontoController.ts";
+import { listar, obter, criar, atualizar, mudarPublicacao, remover, gerarQrCode } from "../controllers/pontoController.ts";
 import { optionalAuth, requireAuth, requireRole } from "../middlewares/auth.ts";
 import { validate } from "../middlewares/validate.ts";
 import { pontoSchema, publicacaoSchema, listarPontosSchema } from "../validators/pontoSchemas.ts";
@@ -168,9 +168,30 @@ const router = Router();
  *             example:
  *               erro: Não tens permissão para esta operação.
  *       404: { description: Ponto não encontrado }
+ *
+ * /api/pontos/{id}/qrcode:
+ *   get:
+ *     summary: Descarregar o QR Code do ponto (Utilizador+). Ao ler, abre /guia/pontos/{id}.
+ *     tags: [Pontos]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: "Imagem PNG (512x512) para descarregar. Também funciona com rascunhos."
+ *         content:
+ *           image/png:
+ *             schema: { type: string, format: binary }
+ *       401: { description: Sem sessão }
+ *       404: { description: Ponto não encontrado }
  */
 router.get("/", optionalAuth, validate(listarPontosSchema, "query"), listar);
 router.get("/:id", optionalAuth, obter);
+router.get("/:id/qrcode", requireAuth, gerarQrCode);
 router.post("/", requireAuth, validate(pontoSchema), criar);
 router.put("/:id", requireAuth, validate(pontoSchema), atualizar);
 router.patch("/:id/publicacao", requireAuth, requireRole("gestor", "admin"), validate(publicacaoSchema), mudarPublicacao);
