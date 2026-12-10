@@ -1,13 +1,7 @@
 import { z } from "zod";
 import { CATEGORIAS } from "../models/Ponto.ts";
 import { paginacao, ordenacao, simNao, idMongo } from "../utils/listagem.js";
-
-// Link para imagem ou PDF: só http(s) ou ficheiros nossos em /uploads/
-const link = z
-  .string()
-  .trim()
-  .max(500, "O link pode ter no máximo 500 caracteres.")
-  .regex(/^(https?:\/\/|\/uploads\/)/, "O link tem de começar por http(s):// ou /uploads/.");
+import { linkImagem, linkImagemOpcional, linkPdf, linkVideo } from "./links.js";
 
 const creditos = z.string().trim().max(200, "Os créditos podem ter no máximo 200 caracteres.").optional();
 
@@ -28,26 +22,21 @@ export const pontoSchema = z.object({
   sala: z.string().regex(/^[a-f\d]{24}$/i, "A sala é inválida."),
   imagem: z
     .object({
-      url: link.or(z.literal("")).optional(),
+      url: linkImagemOpcional,
       creditos,
     })
     .optional(),
   galeria: z
-    .array(z.object({ url: link, creditos }))
+    .array(z.object({ url: linkImagem, creditos }))
     .max(10, "A galeria pode ter no máximo 10 imagens.")
     .optional(),
-  // Vídeo: só links https (a T22 limita a YouTube/Vimeo)
-  videoUrl: z
-    .string()
-    .trim()
-    .max(500, "O link pode ter no máximo 500 caracteres.")
-    .regex(/^(https:\/\/|$)/, "O link do vídeo tem de começar por https://.")
-    .optional(),
+  // Vídeo: só YouTube ou Vimeo (https)
+  videoUrl: linkVideo,
   documentos: z
     .array(
       z.object({
         nome: z.string().trim().min(1, "O nome do documento é obrigatório.").max(100, "O nome pode ter no máximo 100 caracteres."),
-        url: link,
+        url: linkPdf,
       })
     )
     .max(5, "Pode haver no máximo 5 documentos.")

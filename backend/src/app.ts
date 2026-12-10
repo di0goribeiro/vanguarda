@@ -12,6 +12,7 @@ import meRoutes from "./routes/meRoutes.js";
 import museuRoutes from "./routes/museuRoutes.js";
 import salaRoutes from "./routes/salaRoutes.js";
 import pontoRoutes from "./routes/pontoRoutes.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
 
 const app = express();
 
@@ -26,6 +27,21 @@ app.use("/api/me", meRoutes);
 app.use("/api/museu", museuRoutes);
 app.use("/api/salas", salaRoutes);
 app.use("/api/pontos", pontoRoutes);
+app.use("/api/uploads", uploadRoutes);
+
+// Ficheiros enviados (imagens e PDFs), ex.: GET /uploads/abc.jpg
+app.use(
+  "/uploads",
+  express.static(config.pastaUploads, {
+    index: false,
+    setHeaders: (res, caminho) => {
+      // Deixa o frontend (outro endereço) mostrar as imagens
+      res.set("Cross-Origin-Resource-Policy", "cross-origin");
+      // PDFs são descarregados, não abertos dentro do nosso site
+      if (caminho.endsWith(".pdf")) res.attachment();
+    },
+  })
+);
 
 
 //Rotas
