@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { linkImagemOpcional } from "./links.js";
 
 // Texto opcional: aceita vazio ("") para limpar o campo
 const textoOpcional = (max: number) =>
@@ -29,13 +30,8 @@ export const museuSchema = z.object({
   horario: textoOpcional(300),
   imagem: z
     .object({
-      // Só links http(s) ou ficheiros nossos em /uploads/
-      url: z
-        .string()
-        .trim()
-        .max(500, "O link pode ter no máximo 500 caracteres.")
-        .regex(/^(https?:\/\/|\/uploads\/|$)/, "O link da imagem tem de começar por http(s):// ou /uploads/.")
-        .optional(),
+      // Link http(s) ou imagem nossa de /uploads/ ("" tira a imagem)
+      url: linkImagemOpcional,
       creditos: textoOpcional(200),
     })
     .optional(),

@@ -8,10 +8,12 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     setupFiles: ["tests/setup.ts"],
     hookTimeout: 120000, // a 1.ª vez descarrega o MongoDB
+    testTimeout: 15000,  // o bcrypt é lento quando os ficheiros correm em paralelo
     env: {
       NODE_ENV: "test",
       JWT_SECRET: "segredo-so-para-testes",
       MONGODB_URI: "mongodb://nao-usado-nos-testes",
+      UPLOADS_DIR: "tests/uploads-tmp", // os testes não escrevem em uploads/
     },
   },
 });
