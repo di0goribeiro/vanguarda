@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
+import BotaoTema from "../BotaoTema";
 import { GESTOR_OU_ADMIN, NOMES_PERFIS, SO_ADMIN, TODOS_OS_PERFIS, type Perfil } from "../../types/user";
 
 interface ItemMenu {
@@ -43,17 +44,20 @@ export default function BackofficeLayout() {
             <img src="/logo.svg" alt="" width="32" height="32" />
             Vanguarda
           </Link>
-          <button
-            type="button"
-            className="botao-icone so-telemovel"
-            aria-label="Menu do backoffice"
-            aria-expanded={menuAberto}
-            onClick={() => setMenuAberto(!menuAberto)}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          </button>
+          <div className="topo-acoes">
+            <BotaoTema />
+            <button
+              type="button"
+              className="botao-icone so-telemovel"
+              aria-label="Menu do backoffice"
+              aria-expanded={menuAberto}
+              onClick={() => setMenuAberto(!menuAberto)}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <nav
