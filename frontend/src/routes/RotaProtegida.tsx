@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import { useAuth } from "../hooks/useAuth";
 import type { Perfil } from "../types/user";
 import SemPermissao from "../pages/SemPermissao";
+import Carregando from "../components/Carregando";
 
 interface Props {
   perfis: Perfil[]; // perfis que podem abrir as rotas lá dentro
@@ -14,7 +15,7 @@ export default function RotaProtegida({ perfis }: Props) {
 
   // Ainda não sabemos se há sessão: não redirecionar já
   if (aCarregar) {
-    return <p className="a-carregar">A carregar…</p>;
+    return <Carregando />;
   }
 
   // Sem sessão: vai para o login e guarda a página que se queria abrir

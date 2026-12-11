@@ -583,3 +583,48 @@ h2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Mensagens e "a carregar" */
+
+/* Mensagem (erro, sucesso ou aviso) com botão "Tentar outra vez" opcional */
+.mensagem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mensagem .botao {
+  align-self: center;
+}
+
+/* "A carregar…" com uma rodinha a girar */
+.a-carregar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--mut);
+}
+
+.rodinha {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--line2);
+  border-top-color: var(--acc);
+  border-radius: 50%;
+  animation: rodar 0.8s linear infinite;
+}
+
+@keyframes rodar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Quem pede menos movimento no sistema vê a rodinha mais lenta */
+@media (prefers-reduced-motion: reduce) {
+  .rodinha {
+    animation-duration: 2.4s;
+  }
+}
