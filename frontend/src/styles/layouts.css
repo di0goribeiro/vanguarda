@@ -1,0 +1,233 @@
+/* ---------- Layouts do guia e do backoffice ---------- */
+
+.conteudo {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+}
+
+.topo-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- Guia: telemóvel (por defeito) ---------- */
+
+.guia {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.guia-barra {
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Separadores no topo */
+.separadores {
+  display: flex;
+  padding: 0 8px;
+  border-top: 1px solid var(--line);
+}
+
+.separadores a {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--mut);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+/* O NavLink põe aria-current="page" no link da página aberta */
+.separadores a[aria-current="page"] {
+  color: var(--acc);
+  font-weight: 600;
+  border-color: var(--acc);
+}
+
+.menu-extra {
+  display: none;
+  flex-direction: column;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.menu-extra.aberto {
+  display: flex;
+}
+
+.menu-extra a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.menu-extra a[aria-current="page"] {
+  background: var(--tag);
+  color: var(--tagfg);
+  font-weight: 600;
+}
+
+/* ---------- Backoffice: telemóvel (por defeito) ---------- */
+
+.bo {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.bo-barra {
+  background: #1f1b16;
+  color: #f2ede4;
+}
+
+/* No tema escuro, a barra do backoffice fica com a cor dos cartões para se distinguir do fundo */
+:root[data-tema="escuro"] .bo-barra {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.bo-barra .botao-icone {
+  background: transparent;
+  color: #f2ede4;
+  border-color: #3a342b;
+}
+
+.bo-menu {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px 16px;
+}
+
+.bo-menu.aberto {
+  display: flex;
+}
+
+.bo-menu a {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #d8cfbf;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.bo-menu a[aria-current="page"] {
+  background: #7a4a1e;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.bo-conta {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  padding: 12px;
+  border-top: 1px solid #3a342b;
+  font-size: 13px;
+  color: #d8cfbf;
+}
+
+.bo-conta a {
+  padding: 0;
+  min-height: 0;
+  font-weight: 600;
+  color: #f2ede4;
+}
+
+/* ---------- PC (1024 px ou mais): menu lateral ---------- */
+
+@media (min-width: 1024px) {
+  .so-telemovel {
+    display: none;
+  }
+
+  .guia,
+  .bo {
+    flex-direction: row;
+  }
+  
+  /* A barra tem 240 px: os botões do topo passam para a linha de baixo do logótipo */
+  .topo {
+    flex-wrap: wrap;
+  }
+
+  .guia-barra,
+  .bo-barra {
+    width: 240px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0;
+  }
+
+  :root[data-tema="escuro"] .bo-barra {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .guia-barra {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  .separadores {
+    flex-direction: column;
+    padding: 8px 12px 0;
+    border-top: 0;
+  }
+
+  .separadores a,
+  .menu-extra a {
+    flex: none;
+    justify-content: flex-start;
+    padding: 0 12px;
+    border-bottom: 0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--fg);
+  }
+
+  .separadores a[aria-current="page"] {
+    background: var(--tag);
+    color: var(--tagfg);
+  }
+
+  /* No PC o menu extra e o menu do backoffice estão sempre à vista */
+  .menu-extra,
+  .bo-menu {
+    display: flex;
+    flex: 1;
+    border-top: 0;
+    padding: 0 12px 16px;
+  }
+
+  .bo-conta {
+    margin-top: auto;
+  }
+
+  .conteudo {
+    padding: 32px 40px;
+  }
+}

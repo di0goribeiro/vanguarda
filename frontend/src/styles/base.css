@@ -1,0 +1,151 @@
+/* Cores das mockups v2. Tema claro por defeito. */
+:root {
+  --bg: #f5f1e8;
+  --fg: #1f1b16;
+  --card: #ffffff;
+  --line: #e2dacb;
+  --line2: #cfc5b3;
+  --mut: #5c554b;
+  --txt2: #4a443b;
+  --acc: #7a4a1e;
+  --accfg: #ffffff;
+  --tag: #eadfcb;
+  --tagfg: #5a3412;
+  --img: #2b2620;
+  --imgfg: #e8e0d0;
+  --ok: #e3f0e5;
+  --okfg: #25562e;
+  --warn: #fbebd0;
+  --warnfg: #7a4a00;
+
+  /* Diz ao browser para usar campos, barras de deslocamento, etc. claros */
+  color-scheme: light;
+
+  font-family: Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+/* Tema escuro (mockup m-inicio-escuro). O ThemeProvider põe data-tema="escuro" no <html>. */
+:root[data-tema="escuro"] {
+  --bg: #17140f;
+  --fg: #f2ede4;
+  --card: #231f19;
+  --line: #3a342b;
+  --line2: #4a4237;
+  --mut: #b9af9f;
+  --txt2: #cfc6b8;
+  --acc: #d29a5c;
+  --accfg: #17140f;
+  --tag: #3a2e20;
+  --tagfg: #e9c9a0;
+  --img: #0e0c09;
+  --imgfg: #cfc6b8;
+  --ok: #1e3322;
+  --okfg: #9fd3a8;
+  --warn: #3a2e14;
+  --warnfg: #f0c977;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--acc);
+}
+
+h1 {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+/* ---------- Peças comuns ---------- */
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+  font-size: 17px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.botao-icone {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--acc);
+  color: var(--accfg);
+  font-weight: 600;
+  text-decoration: none;
+  align-self: flex-start;
+}
+
+.mut {
+  color: var(--mut);
+}
+
+.aviso {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--warn);
+  color: var(--warnfg);
+}
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Páginas sem layout (login, 404) ficam ao centro */
+.pagina-solta {
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.pagina-solta .botao {
+  align-self: center;
+}
+
+/* Botão do tema no canto das páginas sem layout (login) */
+.canto {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+}
+
+.a-carregar {
+  padding: 24px;
+  text-align: center;
+}

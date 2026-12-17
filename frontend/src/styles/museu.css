@@ -1,0 +1,201 @@
+/* ---------- Dados do museu (backoffice) e Início do guia (T29) ---------- */
+
+/* Título à esquerda e botão à direita */
+.linha.entre {
+  justify-content: space-between;
+}
+
+/* Caixa de texto com várias linhas */
+.entrada.area {
+  height: auto;
+  min-height: 72px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* Formulário à esquerda e imagem à direita; no telemóvel ficam um por baixo do outro */
+.museu-grelha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.museu-dados {
+  flex: 999 1 480px;
+  min-width: 0;
+}
+
+.museu-imagem {
+  flex: 1 1 280px;
+  max-width: 100%;
+}
+
+.escolher-imagem {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.escolher-imagem .botao-link {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+.imagem-previa,
+.imagem-vazia {
+  width: 100%;
+  height: 180px;
+  border-radius: 10px;
+  background: var(--img);
+}
+
+.imagem-previa {
+  object-fit: cover;
+}
+
+/* Sem imagem ou imagem não encontrada: ícone e texto ao centro */
+.imagem-vazia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  text-align: center;
+  color: var(--imgfg);
+  font-size: 13px;
+}
+
+.imagem-vazia svg {
+  opacity: 0.7;
+}
+
+.imagem-vazia b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.imagem-vazia span {
+  opacity: 0.8;
+}
+
+/* Zona tracejada para arrastar a imagem (mockup: .drop) */
+.zona-imagem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 2px dashed var(--line2);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.zona-imagem.por-cima {
+  border-color: var(--acc);
+  background: var(--tag);
+  color: var(--tagfg);
+}
+
+.zona-imagem label {
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.zona-imagem input {
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+}
+
+.zona-imagem input:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* Início do guia: apresentação à esquerda, horário e contactos à direita */
+.guia-inicio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px 32px;
+}
+
+.guia-inicio-principal {
+  flex: 999 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.imagem-museu {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.imagem-museu img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--img);
+}
+
+.imagem-museu figcaption {
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.titulo-museu {
+  font-size: 28px;
+}
+
+/* pre-line: respeita as mudanças de linha escritas no backoffice */
+.descricao-museu {
+  margin: 0;
+  max-width: 65ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--txt2);
+  white-space: pre-line;
+}
+
+.info-museu {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.info-museu h2 {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.info-museu h2:first-child {
+  margin-top: 0;
+}
+
+.info-museu p {
+  margin: 0;
+  color: var(--mut);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+  .titulo-museu {
+    font-size: 40px;
+  }
+
+  .museu-imagem,
+  .info-museu {
+    max-width: 340px;
+  }
+}
