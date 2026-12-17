@@ -82,4 +82,30 @@ describe("API do museu", () => {
     const campos = res.body.erros.map((e: { campo: string }) => e.campo);
     expect(campos).toEqual(expect.arrayContaining(["nome", "descricao", "imagem.url"]));
   });
+    it("PUT com imagem sem créditos: 400 em imagem.creditos (RNF14)", async () => {
+    await criarUser("adm", "ativa", "admin");
+    const cookie = await fazerLogin("adm");
+
+    const res = await request(app)
+      .put("/api/museu")
+      .set("Cookie", cookie)
+      .send({ ...DADOS, imagem: { url: "/uploads/museu.jpg", creditos: "" } });
+
+    expect(res.status).toBe(400);
+    expect(res.body.erros).toEqual([{ campo: "imagem.creditos", mensagem: "Indica a fonte e a licença da imagem." }]);
+  });
+
+  it("PUT sem imagem não precisa de créditos e limpa a imagem antiga", async () => {
+    await criarUser("adm", "ativa", "admin");
+    const cookie = await fazerLogin("adm");
+    await request(app).put("/api/museu").set("Cookie", cookie).send(DADOS);
+
+    const res = await request(app)
+      .put("/api/museu")
+      .set("Cookie", cookie)
+      .send({ ...DADOS, imagem: { url: "", creditos: "" } });
+
+    expect(res.status).toBe(200);
+    expect(res.body.museu.imagem.url).toBe("");
+  });
 });

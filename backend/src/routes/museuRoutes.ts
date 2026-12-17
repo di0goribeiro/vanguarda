@@ -47,7 +47,7 @@ const router = Router();
  *                 type: object
  *                 properties:
  *                   url: { type: string, example: /uploads/museu.jpg }
- *                   creditos: { type: string, example: Foto de Ana Silva }
+ *                   creditos: { type: string, example: Foto de Ana Silva, description: Fonte e licença. Obrigatório quando há imagem (RNF14). } 
  *     responses:
  *       200:
  *         description: Dados guardados

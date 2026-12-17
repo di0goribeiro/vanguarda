@@ -9,6 +9,8 @@ import NaoEncontrado from "../pages/NaoEncontrado";
 import Login from "../pages/backoffice/Login";
 import Registo from "../pages/backoffice/Registo";
 import Perfil from "../pages/backoffice/Perfil";
+import DadosMuseu from "../pages/backoffice/DadosMuseu";
+import Inicio from "../pages/guia/Inicio";
 
 // Primeira página do backoffice: o Utilizador não tem dashboard
 function InicioBackoffice() {
@@ -25,7 +27,7 @@ export default function AppRoutes() {
 
       {/* Guia do visitante: público, só mostra conteúdo publicado */}
       <Route path="/guia" element={<GuiaLayout />}>
-        <Route index element={<EmConstrucao titulo="Início" />} />
+        <Route index element={<Inicio />} />
         <Route path="salas" element={<EmConstrucao titulo="Salas" />} />
         <Route path="pontos/:id" element={<EmConstrucao titulo="Ponto de interesse" />} />
         <Route path="percursos" element={<EmConstrucao titulo="Percursos" />} />
@@ -63,7 +65,7 @@ export default function AppRoutes() {
 
           {/* Só Administrador */}
           <Route element={<RotaProtegida perfis={SO_ADMIN} />}>
-            <Route path="museu" element={<EmConstrucao titulo="Dados do museu" />} />
+            <Route path="museu" element={<DadosMuseu />} />
             <Route path="contas" element={<EmConstrucao titulo="Contas" />} />
           </Route>
         </Route>
