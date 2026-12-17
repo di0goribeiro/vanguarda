@@ -1,0 +1,32 @@
+/* ---------- Lista de pontos de interesse (T31) ---------- */
+/* A tabela, os filtros, as etiquetas e a paginação vêm de listas.css */
+
+/* Imagem pequena de cada ponto na tabela */
+.miniatura {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--img);
+}
+
+/* Sem imagem: quadrado vazio com a mesma cor */
+.miniatura.vazia {
+  opacity: 0.4;
+}
+
+/* Links (<a>) com ar de chip: "Descarregar" e "Editar" */
+a.chip {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Telemóvel: os links da tabela também com 44 px para o dedo (RNF08) */
+@media (max-width: 1023px) {
+  .tabela a.chip {
+    min-height: 44px;
+  }
+}
