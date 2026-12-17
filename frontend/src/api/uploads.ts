@@ -1,6 +1,6 @@
 import { enviarFicheiro } from "./cliente";
 
-// Uploads de ficheiros. Usado no museu e, mais tarde, nas salas, pontos e produtos.
+// Uploads de ficheiros. Usado no museu, nas salas, nos pontos e, mais tarde, nos produtos.
 
 export interface FicheiroEnviado {
   url: string; // ex.: "/uploads/3f2b9c1e-....jpg"
@@ -22,4 +22,14 @@ export function erroImagem(ficheiro: File): string {
 
 export function enviarImagem(ficheiro: File) {
   return enviarFicheiro<FicheiroEnviado>("/api/uploads/imagens", ficheiro);
+}
+// Documentos: só PDF até 5 MB (como a API)
+export function erroPdf(ficheiro: File): string {
+  if (ficheiro.type !== "application/pdf") return "Só são aceites documentos PDF.";
+  if (ficheiro.size > TAMANHO_MAXIMO) return "O documento pode ter no máximo 5 MB.";
+  return "";
+}
+
+export function enviarPdf(ficheiro: File) {
+  return enviarFicheiro<FicheiroEnviado>("/api/uploads/documentos", ficheiro);
 }

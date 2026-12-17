@@ -103,6 +103,7 @@ export async function criar(req: Request, res: Response, next: NextFunction): Pr
     if (!(await salaExiste(dados.sala, res))) return;
 
     const ponto = await Ponto.create(dados);
+    await ponto.populate("sala", "nome piso"); // igual ao GET: a sala vem com nome e piso
     res.status(201).json({ ponto });
   } catch (err) {
     if (!responderErroMongoose(err, res)) next(err);
@@ -127,6 +128,7 @@ export async function atualizar(req: Request, res: Response, next: NextFunction)
 
     ponto.set(dados);
     await ponto.save();
+    await ponto.populate("sala", "nome piso");
 
     res.json({ ponto });
   } catch (err) {
@@ -142,6 +144,7 @@ export async function mudarPublicacao(req: Request, res: Response, next: NextFun
 
     ponto.publicado = req.body.publicado;
     await ponto.save();
+    await ponto.populate("sala", "nome piso");
 
     res.json({ ponto });
   } catch (err) {

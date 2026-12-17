@@ -3,6 +3,7 @@ import { CATEGORIAS } from "../models/Ponto.ts";
 import { paginacao, ordenacao, simNao, idMongo } from "../utils/listagem.js";
 import { linkImagem, linkImagemOpcional, linkPdf, linkVideo } from "./links.js";
 
+const MSG_CREDITOS = "Indica a fonte e a licença da imagem.";
 const creditos = z.string().trim().max(200, "Os créditos podem ter no máximo 200 caracteres.").optional();
 
 // Criar e editar (o "publicado" não entra aqui: tem rota própria)
@@ -20,14 +21,22 @@ export const pontoSchema = z.object({
   categoria: z.enum(CATEGORIAS, `A categoria tem de ser: ${CATEGORIAS.join(", ")}.`),
   // Id da sala (24 caracteres hexadecimais)
   sala: z.string().regex(/^[a-f\d]{24}$/i, "A sala é inválida."),
-  imagem: z
+    imagem: z
     .object({
       url: linkImagemOpcional,
       creditos,
     })
+    // Com imagem, a fonte e a licença são obrigatórias (RNF14)
+    .refine((imagem) => !imagem.url || !!imagem.creditos, { message: MSG_CREDITOS, path: ["creditos"] })
     .optional(),
   galeria: z
-    .array(z.object({ url: linkImagem, creditos }))
+    .array(
+      z.object({
+        url: linkImagem,
+        // Cada imagem da galeria também precisa da fonte e da licença (RNF14)
+        creditos: z.string(MSG_CREDITOS).trim().min(1, MSG_CREDITOS).max(200, "Os créditos podem ter no máximo 200 caracteres."),
+      })
+    )
     .max(10, "A galeria pode ter no máximo 10 imagens.")
     .optional(),
   // Vídeo: só YouTube ou Vimeo (https)

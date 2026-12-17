@@ -1,4 +1,4 @@
-import type { Ponto } from "../types/ponto";
+import type { DadosPonto, Ponto } from "../types/ponto";
 import { api } from "./cliente";
 
 // Pedidos dos pontos de interesse.
@@ -25,7 +25,17 @@ export function urlListaPontos(filtros: FiltrosPontos): string {
 }
 
 // encodeURIComponent: o id vai no url, assim nunca muda o caminho do pedido
-const urlPonto = (id: string) => `${URL_PONTOS}/${encodeURIComponent(id)}`;
+export const urlPonto = (id: string) => `${URL_PONTOS}/${encodeURIComponent(id)}`;
+
+// Utilizador+ (fica sempre em rascunho)
+export function criarPonto(dados: DadosPonto) {
+  return api.post<{ ponto: Ponto }>(URL_PONTOS, dados);
+}
+
+// Utilizador+ (o Utilizador só edita rascunhos: 403 num ponto publicado)
+export function guardarPonto(id: string, dados: DadosPonto) {
+  return api.put<{ ponto: Ponto }>(urlPonto(id), dados);
+}
 
 // QR Code em PNG (Utilizador+). A API manda-o como anexo, por isso o browser descarrega-o.
 export const urlQrCode = (id: string) => `${urlPonto(id)}/qrcode`;

@@ -14,7 +14,19 @@ export const NOMES_CATEGORIAS: Record<Categoria, string> = {
   outras: "Outras",
 };
 
-// Ponto como a API o devolve na listagem (a sala vem com nome e piso)
+// Imagem da galeria: a fonte e a licença são obrigatórias
+export interface ImagemGaleria {
+  url: string;
+  creditos: string;
+}
+
+// Anexo PDF
+export interface Documento {
+  nome: string; // ex.: "Ficha da espada"
+  url: string; // "/uploads/....pdf" ou link http(s)
+}
+
+// Ponto como a API o devolve (a sala vem com nome e piso)
 export interface Ponto {
   _id: string;
   titulo: string;
@@ -25,7 +37,22 @@ export interface Ponto {
     url?: string;
     creditos?: string;
   };
+  galeria?: ImagemGaleria[];
+  videoUrl?: string;
+  documentos?: Documento[];
   publicado: boolean;
+}
+
+// Dados que o formulário envia (POST e PUT /api/pontos). A sala vai só com o id.
+export interface DadosPonto {
+  titulo: string;
+  descricao: string;
+  categoria: Categoria;
+  sala: string;
+  imagem: { url: string; creditos: string };
+  galeria: ImagemGaleria[];
+  videoUrl: string; // "" = sem vídeo
+  documentos: Documento[];
 }
 
 // Resposta de GET /api/pontos

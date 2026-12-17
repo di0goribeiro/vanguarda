@@ -1,0 +1,120 @@
+/* ---------- Editar ponto de interesse (T32) ---------- */
+/* Campos, cartões e botões vêm de formularios.css; .escolher-imagem e .zona-imagem de museu.css */
+
+/* "← Pontos de interesse" por cima do título */
+.voltar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mut);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.voltar:hover {
+  text-decoration: underline;
+}
+
+/* Formulário à esquerda e QR Code à direita; no telemóvel ficam um por baixo do outro */
+.ponto-grelha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.ponto-dados {
+  flex: 999 1 520px;
+  min-width: 0;
+}
+
+.ponto-lado {
+  flex: 1 1 260px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+/* O fieldset só agrupa (para desativar tudo de uma vez): sem moldura */
+.sem-moldura {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sem-moldura h2 {
+  margin-top: 8px;
+}
+
+/* QR Code: fundo branco mesmo no tema escuro (a câmara lê melhor) */
+.qr-imagem {
+  width: 150px;
+  height: 150px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ponto-lado .mut {
+  overflow-wrap: anywhere;
+}
+
+/* Listas da galeria e dos documentos */
+.escolher-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.escolher-lista p {
+  margin: 0;
+}
+
+.lista-ficheiros {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Miniatura (ou campo) + botões na mesma linha; descem quando não cabem */
+.item-ficheiro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.item-ficheiro .campo {
+  flex: 1 1 200px;
+}
+
+.item-ficheiro a.chip,
+.item-ficheiro .chip {
+  min-height: 44px;
+}
+
+/* Escolher ficheiro (galeria e PDFs) */
+.entrada-ficheiro {
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+}
+
+.entrada-ficheiro:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .ponto-lado {
+    max-width: 300px;
+  }
+}

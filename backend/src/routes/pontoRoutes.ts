@@ -23,6 +23,7 @@ const router = Router();
  *         sala: { type: string, description: "Id da sala", example: "COLA_AQUI_O_ID_DA_SALA" }
  *         imagem:
  *           type: object
+ *           description: "Com url, os créditos (fonte e licença) são obrigatórios"
  *           properties:
  *             url: { type: string, example: "/uploads/espada-longa.jpg" }
  *             creditos: { type: string, example: "Foto de Ana Silva, CC BY 4.0" }
@@ -31,10 +32,10 @@ const router = Router();
  *           maxItems: 10
  *           items:
  *             type: object
- *             required: [url]
+ *             required: [url, creditos]
  *             properties:
  *               url: { type: string, example: "/uploads/espada-punho.jpg" }
- *               creditos: { type: string, example: "Foto de Ana Silva" }
+ *               creditos: { type: string, example: "Foto de Ana Silva, CC BY 4.0" }
  *         videoUrl: { type: string, example: "https://www.youtube.com/watch?v=exemplo" }
  *         documentos:
  *           type: array
