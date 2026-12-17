@@ -2,8 +2,9 @@ import { useState, type SubmitEvent } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import BotaoTema from "../../components/BotaoTema";
 import Campo from "../../components/Campo";
+import Mensagem from "../../components/Mensagem";
 import { useAuth } from "../../hooks/useAuth";
-import { mensagemDeErro } from "../../api/auth";
+import { useEnvio } from "../../hooks/useEnvio";
 
 // O que outras páginas podem mandar para o login
 interface EstadoLogin {
@@ -19,8 +20,7 @@ export default function Login() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [erro, setErro] = useState("");
-  const [aEnviar, setAEnviar] = useState(false);
+  const { enviar, aEnviar, erro } = useEnvio();
 
   // Com sessão: volta à página pedida (só do backoffice) ou ao início do backoffice
   if (user) {
@@ -28,19 +28,11 @@ export default function Login() {
     return <Navigate to={destino} replace />;
   }
 
-  async function enviar(e: SubmitEvent<HTMLFormElement>) {
+  async function aoSubmeter(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault(); // não recarregar a página
-    setErro("");
-    setAEnviar(true);
-    try {
-      await entrar(username.trim(), password);
-      // Sucesso: o user passa a existir e o "if (user)" acima faz o redirecionamento
-    } catch (err) {
-      setErro(mensagemDeErro(err));
-      setPassword(""); // nunca deixar a password errada no campo
-    } finally {
-      setAEnviar(false);
-    }
+    // Sucesso: o user passa a existir e o "if (user)" acima faz o redirecionamento
+    const correuBem = await enviar(() => entrar(username.trim(), password));
+    if (!correuBem) setPassword(""); // nunca deixar a password errada no campo
   }
 
   return (
@@ -53,15 +45,11 @@ export default function Login() {
         <BotaoTema />
       </div>
 
-      <form className="cartao formulario" onSubmit={enviar} noValidate>
+      <form className="cartao formulario" onSubmit={aoSubmeter} noValidate>
         <h1>Iniciar sessão</h1>
 
         {estado?.de && <p className="aviso">Inicia sessão para abrir {estado.de}.</p>}
-        {estado?.mensagem && (
-          <p className="sucesso" role="status">
-            {estado.mensagem}
-          </p>
-        )}
+        <Mensagem tipo="sucesso" texto={estado?.mensagem ?? ""} />
 
         <Campo
           rotulo="Username"
@@ -81,11 +69,7 @@ export default function Login() {
           onChange={(e) => setPassword(e.target.value)}
         />
 
-        {erro && (
-          <p className="erro" role="alert">
-            {erro}
-          </p>
-        )}
+        <Mensagem tipo="erro" texto={erro} />
 
         <button className="botao largo" type="submit" disabled={aEnviar}>
           {aEnviar ? "A entrar…" : "Entrar"}

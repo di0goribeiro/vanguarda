@@ -2,51 +2,41 @@ import { useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
 import BotaoTema from "../../components/BotaoTema";
 import Campo from "../../components/Campo";
-import { errosPorCampo, mensagemDeErro, pedirRegisto } from "../../api/auth";
+import Mensagem from "../../components/Mensagem";
+import { useEnvio } from "../../hooks/useEnvio";
+import { pedirRegisto } from "../../api/auth";
 
 const VAZIO = { nome: "", email: "", username: "", password: "", confirmar: "" };
 
 // Página "Pedir conta" (mockup bo-registo). A conta fica pendente até o Administrador aprovar.
 export default function Registo() {
   const [dados, setDados] = useState(VAZIO);
-  const [erros, setErros] = useState<Record<string, string>>({});
-  const [erro, setErro] = useState("");
-  const [sucesso, setSucesso] = useState("");
-  const [aEnviar, setAEnviar] = useState(false);
+  const { enviar, aEnviar, erro, erros, sucesso, mostrarErroCampo } = useEnvio();
 
   // Atualiza um campo do formulário
   function mudar(campo: keyof typeof VAZIO, valor: string) {
     setDados({ ...dados, [campo]: valor });
   }
 
-  async function enviar(e: SubmitEvent<HTMLFormElement>) {
+  async function aoSubmeter(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    setErros({});
-    setErro("");
-    setSucesso("");
 
     // A confirmação só existe no formulário: a API não a recebe
     if (dados.password !== dados.confirmar) {
-      setErros({ confirmar: "As passwords não são iguais." });
+      mostrarErroCampo("confirmar", "As passwords não são iguais.");
       return;
     }
 
-    setAEnviar(true);
-    try {
+    await enviar(async () => {
       await pedirRegisto({
         nome: dados.nome,
         email: dados.email,
         username: dados.username,
         password: dados.password,
       });
-      setSucesso("Pedido enviado. Vais poder entrar quando o Administrador aprovar.");
       setDados(VAZIO);
-    } catch (err) {
-      setErros(errosPorCampo(err));
-      setErro(mensagemDeErro(err));
-    } finally {
-      setAEnviar(false);
-    }
+      return "Pedido enviado. Vais poder entrar quando o Administrador aprovar.";
+    });
   }
 
   return (
@@ -59,7 +49,7 @@ export default function Registo() {
         <BotaoTema />
       </div>
 
-      <form className="cartao formulario" onSubmit={enviar} noValidate>
+      <form className="cartao formulario" onSubmit={aoSubmeter} noValidate>
         <h1>Pedir conta</h1>
         <p className="mut">
           A conta é criada com o perfil <b>Utilizador</b> e fica pendente até o Administrador aprovar.
@@ -114,16 +104,8 @@ export default function Registo() {
           erro={erros.confirmar}
         />
 
-        {erro && (
-          <p className="erro" role="alert">
-            {erro}
-          </p>
-        )}
-        {sucesso && (
-          <p className="sucesso" role="status">
-            {sucesso}
-          </p>
-        )}
+        <Mensagem tipo="erro" texto={erro} />
+        <Mensagem tipo="sucesso" texto={sucesso} />
 
         <button className="botao largo" type="submit" disabled={aEnviar}>
           {aEnviar ? "A enviar…" : "Enviar pedido"}

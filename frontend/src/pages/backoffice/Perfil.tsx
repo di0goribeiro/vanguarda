@@ -1,16 +1,14 @@
 import { useState, type SubmitEvent } from "react";
 import Campo from "../../components/Campo";
+import Mensagem from "../../components/Mensagem";
 import { useAuth } from "../../hooks/useAuth";
+import { useEnvio } from "../../hooks/useEnvio";
 import { useTema } from "../../hooks/useTema";
 import { NOMES_PERFIS } from "../../types/user";
-import { ErroApi, alterarPassword, errosPorCampo, guardarPerfil, mensagemDeErro } from "../../api/auth";
+import { alterarPassword, guardarPerfil } from "../../api/auth";
 
-// Sessão expirada (401): a API já não aceita o cookie
-function sessaoExpirou(err: unknown) {
-  return err instanceof ErroApi && err.status === 401;
-}
-
-const MENSAGEM_EXPIROU = "A sessão expirou. Inicia sessão outra vez.";
+// Sessão expirada (401) não precisa de nada aqui: o cliente da API avisa o AuthProvider,
+// que volta ao login com "A sessão expirou."
 
 // "O meu perfil" (mockup bo-perfil): dados pessoais, password e tema
 export default function Perfil() {
@@ -27,41 +25,25 @@ export default function Perfil() {
 }
 
 function DadosPessoais() {
-  const { user, atualizarUser, terminarSessao } = useAuth();
+  const { user, atualizarUser } = useAuth();
   const [nome, setNome] = useState(user?.nome ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
-  const [erros, setErros] = useState<Record<string, string>>({});
-  const [erro, setErro] = useState("");
-  const [sucesso, setSucesso] = useState("");
-  const [aEnviar, setAEnviar] = useState(false);
+  const { enviar, aEnviar, erro, erros, sucesso } = useEnvio();
 
   // Esta página só abre com sessão (RotaProtegida)
   if (!user) return null;
 
-  async function enviar(e: SubmitEvent<HTMLFormElement>) {
+  async function aoSubmeter(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    setErros({});
-    setErro("");
-    setSucesso("");
-    setAEnviar(true);
-    try {
+    await enviar(async () => {
       const resposta = await guardarPerfil(nome, email);
       atualizarUser(resposta.user); // o nome do menu atualiza logo
-      setSucesso(resposta.mensagem);
-    } catch (err) {
-      if (sessaoExpirou(err)) {
-        terminarSessao(MENSAGEM_EXPIROU);
-        return;
-      }
-      setErros(errosPorCampo(err));
-      setErro(mensagemDeErro(err));
-    } finally {
-      setAEnviar(false);
-    }
+      return resposta.mensagem;
+    });
   }
 
   return (
-    <form className="cartao formulario" onSubmit={enviar} noValidate aria-labelledby="titulo-dados">
+    <form className="cartao formulario" onSubmit={aoSubmeter} noValidate aria-labelledby="titulo-dados">
       <h2 id="titulo-dados">Dados pessoais</h2>
       <div className="grelha-2">
         <Campo
@@ -87,16 +69,8 @@ function DadosPessoais() {
         Username: {user.username} · Perfil: {NOMES_PERFIS[user.perfil]}
       </p>
 
-      {erro && (
-        <p className="erro" role="alert">
-          {erro}
-        </p>
-      )}
-      {sucesso && (
-        <p className="sucesso" role="status">
-          {sucesso}
-        </p>
-      )}
+      <Mensagem tipo="erro" texto={erro} />
+      <Mensagem tipo="sucesso" texto={sucesso} />
 
       <button className="botao pequeno" type="submit" disabled={aEnviar}>
         {aEnviar ? "A guardar…" : "Guardar"}
@@ -110,40 +84,26 @@ function MudarPassword() {
   const [atual, setAtual] = useState("");
   const [nova, setNova] = useState("");
   const [confirmar, setConfirmar] = useState("");
-  const [erros, setErros] = useState<Record<string, string>>({});
-  const [erro, setErro] = useState("");
-  const [aEnviar, setAEnviar] = useState(false);
+  const { enviar, aEnviar, erro, erros, mostrarErroCampo } = useEnvio();
 
-  async function enviar(e: SubmitEvent<HTMLFormElement>) {
+  async function aoSubmeter(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    setErros({});
-    setErro("");
 
     if (nova !== confirmar) {
-      setErros({ confirmar: "As passwords não são iguais." });
+      mostrarErroCampo("confirmar", "As passwords não são iguais.");
       return;
     }
 
-    setAEnviar(true);
-    try {
+    const correuBem = await enviar(async () => {
       const resposta = await alterarPassword(atual, nova);
       // A API terminou todas as sessões: é preciso fazer login com a nova password
       terminarSessao(resposta.mensagem);
-    } catch (err) {
-      if (sessaoExpirou(err)) {
-        terminarSessao(MENSAGEM_EXPIROU);
-        return;
-      }
-      setErros(errosPorCampo(err));
-      setErro(mensagemDeErro(err));
-      setAtual("");
-    } finally {
-      setAEnviar(false);
-    }
+    });
+    if (!correuBem) setAtual("");
   }
 
   return (
-    <form className="cartao formulario" onSubmit={enviar} noValidate aria-labelledby="titulo-password">
+    <form className="cartao formulario" onSubmit={aoSubmeter} noValidate aria-labelledby="titulo-password">
       <h2 id="titulo-password">Alterar password</h2>
       <Campo
         rotulo="Password atual"
@@ -178,11 +138,7 @@ function MudarPassword() {
         />
       </div>
 
-      {erro && (
-        <p className="erro" role="alert">
-          {erro}
-        </p>
-      )}
+      <Mensagem tipo="erro" texto={erro} />
 
       <button className="botao pequeno" type="submit" disabled={aEnviar}>
         {aEnviar ? "A alterar…" : "Alterar password"}
