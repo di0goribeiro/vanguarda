@@ -1,0 +1,151 @@
+/* ---------- Listagens do backoffice: salas (T30) e, a seguir, pontos ---------- */
+
+/* Lista à esquerda e formulário à direita; no telemóvel o formulário fica por baixo */
+.lista-grelha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.lista-principal {
+  flex: 999 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lista-painel {
+  flex: 1 1 300px;
+  max-width: 100%;
+}
+
+/* Pesquisa e filtros na mesma linha; no telemóvel passam para baixo uns dos outros */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.filtros .ocupa {
+  flex: 1 1 200px;
+}
+
+/* A tabela desliza para o lado em ecrãs estreitos (360 px), em vez de sair da página */
+.tabela-caixa {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabela th,
+.tabela td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+  white-space: nowrap;
+}
+
+.tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Botões de cada linha */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Estado (Publicada / Rascunho) */
+.etiqueta {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--tag);
+  color: var(--tagfg);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.etiqueta.ok {
+  background: var(--ok);
+  color: var(--okfg);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+/* Caixa "Tens a certeza?" antes de remover */
+.confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid #b3261e;
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.confirmar p {
+  margin: 0;
+  color: var(--txt2);
+}
+
+/* Botão de ação perigosa (remover) */
+.botao.perigo {
+  background: #b3261e;
+  color: #ffffff;
+}
+
+/* Texto só para leitores de ecrã (ex.: legenda da tabela) */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Telemóvel: botões com 44 px para o dedo (RNF08) */
+@media (max-width: 1023px) {
+  .acoes .chip,
+  .paginacao .chip {
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lista-painel {
+    max-width: 380px;
+  }
+}

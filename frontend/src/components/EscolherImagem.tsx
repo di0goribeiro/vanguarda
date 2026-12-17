@@ -33,7 +33,7 @@ export default function EscolherImagem({ url, textoAlternativo, aoMudar, erro }:
     await envio.enviar(async () => {
       const resposta = await enviarImagem(ficheiro);
       aoMudar(resposta.url);
-      return "Imagem enviada. Carrega em “Guardar alterações” para a usar.";
+      return "Imagem enviada. Guarda o formulário para a usar.";
     });
   }
 

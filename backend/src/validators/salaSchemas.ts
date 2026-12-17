@@ -29,6 +29,11 @@ export const salaSchema = z.object({
       url: linkImagemOpcional,
       creditos: textoOpcional(200),
     })
+    // Com imagem, a fonte e a licença são obrigatórias (RNF14)
+    .refine((imagem) => !imagem.url || !!imagem.creditos, {
+      message: "Indica a fonte e a licença da imagem.",
+      path: ["creditos"],
+    })
     .optional(),
 });
 

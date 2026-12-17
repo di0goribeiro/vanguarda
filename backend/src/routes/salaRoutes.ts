@@ -21,7 +21,7 @@ const router = Router();
  *           type: object
  *           properties:
  *             url: { type: string, example: /uploads/armaduras.jpg }
- *             creditos: { type: string, example: Foto de Ana Silva }
+ *             creditos: { type: string, example: Foto de Ana Silva, description: "Fonte e licença. Obrigatório com imagem " }
  *
  * /api/salas:
  *   get:
@@ -43,11 +43,16 @@ const router = Router();
  *       - $ref: "#/components/parameters/publicado"
  *     responses:
  *       200:
- *         description: Uma página de salas
+ *         description: Uma página de salas. Cada sala traz totalPontos (o visitante só conta os publicados).
  *         content:
  *           application/json:
  *             example:
- *               salas: []
+ *               salas:
+ *                 - _id: 665f1c2a9b1e8a0012345678
+ *                   nome: Sala 2 · Armaduras
+ *                   piso: 1
+ *                   publicado: true
+ *                   totalPontos: 2
  *               total: 3
  *               pagina: 1
  *               limite: 10
