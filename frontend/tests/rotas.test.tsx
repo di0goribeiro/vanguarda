@@ -106,9 +106,10 @@ describe("Guia do visitante", () => {
     expect(screen.getByRole("navigation", { name: "Navegação principal" })).toBeInTheDocument();
   });
 
-  it("a raiz do site abre o guia", () => {
+    it("a raiz do site abre o guia", () => {
     abrir("/", semSessao);
-    expect(screen.getByRole("heading", { name: "Início" })).toBeInTheDocument();
+    // O Início já é a página verdadeira (T29): o separador "Início" fica ativo
+    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
   });
 
   it("endereço inexistente mostra a página 404", () => {

@@ -28,11 +28,16 @@ export const museuSchema = z.object({
     })
     .optional(),
   horario: textoOpcional(300),
-  imagem: z
+    imagem: z
     .object({
       // Link http(s) ou imagem nossa de /uploads/ ("" tira a imagem)
       url: linkImagemOpcional,
       creditos: textoOpcional(200),
+    })
+    // Com imagem, a fonte e a licença são obrigatórias (RNF14)
+    .refine((imagem) => !imagem.url || !!imagem.creditos, {
+      message: "Indica a fonte e a licença da imagem.",
+      path: ["creditos"],
     })
     .optional(),
 });
