@@ -125,6 +125,37 @@ describe("API dos pontos", () => {
     );
   });
 
+  it("imagem sem fonte e licença: 400 em imagem.creditos (RNF14)", async () => {
+    const sala = await criarSala();
+    const cookie = await entrar("utilizador");
+
+    const res = await request(app)
+      .post("/api/pontos")
+      .set("Cookie", cookie)
+      .send({ ...dados(sala.id), imagem: { url: "/uploads/espada-longa.jpg", creditos: "" } });
+
+    expect(res.status).toBe(400);
+    expect(res.body.erros).toContainEqual({
+      campo: "imagem.creditos",
+      mensagem: "Indica a fonte e a licença da imagem.",
+    });
+  });
+
+  it("imagem da galeria sem fonte e licença: 400 em galeria.0.creditos (RNF14)", async () => {
+    const sala = await criarSala();
+    const cookie = await entrar("utilizador");
+
+    const res = await request(app)
+      .post("/api/pontos")
+      .set("Cookie", cookie)
+      .send({ ...dados(sala.id), galeria: [{ url: "/uploads/espada-punho.jpg" }] });
+
+    expect(res.status).toBe(400);
+    expect(res.body.erros).toContainEqual({
+      campo: "galeria.0.creditos",
+      mensagem: "Indica a fonte e a licença da imagem.",
+    });
+  });
   it("criar numa sala que não existe: 400", async () => {
     const cookie = await entrar("utilizador");
 
@@ -149,6 +180,8 @@ describe("API dos pontos", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.ponto.categoria).toBe("armaduras");
+        // A resposta traz a sala com o nome, como o GET (o formulário usa-a logo)
+    expect(res.body.ponto.sala.nome).toBe("Sala 1 · Idade Média");
   });
 
   it("utilizador não edita ponto publicado: 403", async () => {
