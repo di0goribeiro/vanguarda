@@ -30,7 +30,18 @@ export async function listar(req: Request, res: Response, next: NextFunction): P
     if (!req.user) filtro.publicado = true;
 
     const { itens, ...paginas } = await paginar(Sala, filtro, { page, limit, sort: sort ?? "piso nome" });
-    res.json({ salas: itens, ...paginas });
+
+    // Junta a cada sala o nº de pontos (coluna "Pontos" do backoffice).
+    // O visitante só conta os pontos publicados.
+    const salas = await Promise.all(
+      itens.map(async (sala) => {
+        const filtroPontos = req.user ? { sala: sala._id } : { sala: sala._id, publicado: true };
+        const totalPontos = await Ponto.countDocuments(filtroPontos);
+        return { ...sala.toJSON(), totalPontos };
+      })
+    );
+
+    res.json({ salas, ...paginas });
   } catch (err) {
     next(err);
   }

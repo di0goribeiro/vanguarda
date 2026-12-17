@@ -167,4 +167,43 @@ describe("API das salas", () => {
     expect(res.status).toBe(409);
     expect(await Sala.countDocuments()).toBe(1);
   });
+    it("imagem sem fonte e licença: 400 em imagem.creditos (RNF14)", async () => {
+    const cookie = await entrar("utilizador");
+
+    const res = await request(app)
+      .post("/api/salas")
+      .set("Cookie", cookie)
+      .send({ ...DADOS, imagem: { url: "/uploads/armaduras.jpg", creditos: "" } });
+
+    expect(res.status).toBe(400);
+    expect(res.body.erros).toContainEqual({
+      campo: "imagem.creditos",
+      mensagem: "Indica a fonte e a licença da imagem.",
+    });
+  });
+
+  it("a lista traz o nº de pontos de cada sala", async () => {
+    const comPontos = await Sala.create({ ...DADOS, piso: 0 });
+    await Sala.create({ ...DADOS, nome: "Sala vazia", piso: 1 });
+    const ponto = { descricao: "Peça do século XV.", categoria: "armaduras" as const, sala: comPontos._id };
+    await Ponto.create({ ...ponto, titulo: "Elmo" });
+    await Ponto.create({ ...ponto, titulo: "Couraça" });
+    const cookie = await entrar("utilizador");
+
+    const res = await request(app).get("/api/salas").set("Cookie", cookie);
+
+    // Sem sort: por piso, a sala do piso 0 vem primeiro
+    expect(res.body.salas.map((s: { totalPontos: number }) => s.totalPontos)).toEqual([2, 0]);
+  });
+
+  it("visitante só conta os pontos publicados", async () => {
+    const sala = await Sala.create({ ...DADOS, publicado: true });
+    const ponto = { descricao: "Peça do século XV.", categoria: "armaduras" as const, sala: sala._id };
+    await Ponto.create({ ...ponto, titulo: "Elmo", publicado: true });
+    await Ponto.create({ ...ponto, titulo: "Rascunho", publicado: false });
+
+    const res = await request(app).get("/api/salas");
+
+    expect(res.body.salas[0].totalPontos).toBe(1);
+  });
 });

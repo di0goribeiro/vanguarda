@@ -11,6 +11,7 @@ import Registo from "../pages/backoffice/Registo";
 import Perfil from "../pages/backoffice/Perfil";
 import DadosMuseu from "../pages/backoffice/DadosMuseu";
 import Inicio from "../pages/guia/Inicio";
+import Salas from "../pages/backoffice/Salas";
 
 // Primeira página do backoffice: o Utilizador não tem dashboard
 function InicioBackoffice() {
@@ -48,7 +49,7 @@ export default function AppRoutes() {
         <Route path="/backoffice" element={<BackofficeLayout />}>
           <Route index element={<InicioBackoffice />} />
           <Route path="perfil" element={<Perfil />} />
-          <Route path="salas" element={<EmConstrucao titulo="Salas" />} />
+          <Route path="salas" element={<Salas />} />
           <Route path="pontos" element={<EmConstrucao titulo="Pontos de interesse" />} />
           <Route path="pontos/:id" element={<EmConstrucao titulo="Editar ponto" />} />
           <Route path="percursos" element={<EmConstrucao titulo="Percursos" />} />
