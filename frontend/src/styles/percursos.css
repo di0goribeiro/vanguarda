@@ -1,0 +1,97 @@
+/* ---------- Percursos do backoffice (T33) ---------- */
+/* Os filtros, as etiquetas, a paginação e a caixa "Remover?" vêm de listas.css */
+
+/* Na mockup a lista de percursos é estreita e o formulário largo */
+.percursos-lista {
+  flex: 1 1 280px;
+}
+
+.percurso-form {
+  flex: 999 1 420px;
+}
+
+/* Cartões dos percursos (um por baixo do outro) */
+.cartoes-percurso {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao-percurso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+/* Percurso aberto no formulário */
+.cartao-percurso.aberto {
+  border: 2px solid var(--acc);
+}
+
+/* Caixa com os pontos do percurso */
+.percurso-pontos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.percurso-pontos legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 600;
+}
+
+/* Lista ordenada: nº, ponto, subir, descer, retirar */
+.lista-ordem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-ordem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.item-ordem .etiqueta {
+  margin-left: 8px;
+}
+
+.item-ordem .botao-icone:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Telemóvel: Retirar e Adicionar com 44 px para o dedo (RNF08) */
+@media (max-width: 1023px) {
+  .percurso-pontos .chip {
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .percursos-lista {
+    max-width: 360px;
+  }
+
+  .percurso-form {
+    max-width: none;
+  }
+}
