@@ -13,6 +13,7 @@ import museuRoutes from "./routes/museuRoutes.js";
 import salaRoutes from "./routes/salaRoutes.js";
 import pontoRoutes from "./routes/pontoRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
+import percursoRoutes from "./routes/percursoRoutes.js";
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use("/api/me", meRoutes);
 app.use("/api/museu", museuRoutes);
 app.use("/api/salas", salaRoutes);
 app.use("/api/pontos", pontoRoutes);
+app.use("/api/percursos", percursoRoutes);
 app.use("/api/uploads", uploadRoutes);
 
 // Ficheiros enviados (imagens e PDFs), ex.: GET /uploads/abc.jpg

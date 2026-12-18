@@ -128,7 +128,7 @@ const router = Router();
  *       403: { description: Utilizador a editar um ponto publicado }
  *       404: { description: Ponto não encontrado }
  *   delete:
- *     summary: Remover ponto (Gestor+)
+ *     summary: Remover ponto (Gestor+). Não remove se fizer parte de um percurso.
  *     tags: [Pontos]
  *     security:
  *       - cookieAuth: []
@@ -137,7 +137,12 @@ const router = Router();
  *       401: { description: Sem sessão }
  *       403: { description: Sem permissão (Utilizador) }
  *       404: { description: Ponto não encontrado }
- *
+ *       409:
+ *         description: O ponto faz parte de um percurso
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Não é possível remover um ponto que faz parte de um percurso.
  * /api/pontos/{id}/publicacao:
  *   patch:
  *     summary: Publicar ou despublicar ponto (Gestor+)

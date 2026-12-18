@@ -5,6 +5,7 @@ import type { QueryFilter } from "mongoose";
 import Ponto from "../models/Ponto.js";
 import type { IPonto } from "../models/Ponto.js";
 import Sala from "../models/Sala.js";
+import Percurso from "../models/Percurso.js";
 import config from "../config/config.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
 import { paginar } from "../utils/listagem.js";
@@ -152,11 +153,18 @@ export async function mudarPublicacao(req: Request, res: Response, next: NextFun
   }
 }
 
-// DELETE /api/pontos/:id (Gestor+)
+// DELETE /api/pontos/:id (Gestor+). Não remove se fizer parte de um percurso.
 export async function remover(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const ponto = await encontrarPonto(req, res);
     if (!ponto) return;
+
+    // Um percurso só pode ter pontos que existem
+    const emPercurso = await Percurso.exists({ pontos: ponto._id });
+    if (emPercurso) {
+      res.status(409).json({ erro: "Não é possível remover um ponto que faz parte de um percurso." });
+      return;
+    }
 
     await ponto.deleteOne();
     res.status(204).end();
