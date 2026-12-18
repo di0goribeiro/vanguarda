@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { listar, obter, criar, atualizar, mudarPublicacao, remover, gerarQrCode } from "../controllers/pontoController.ts";
+import {listar, obter, criar, atualizar, mudarPublicacao, remover, gerarQrCode, obterLayout, guardarLayout, publicarLayout} from "../controllers/pontoController.ts";
 import { optionalAuth, requireAuth, requireRole } from "../middlewares/auth.ts";
 import { validate } from "../middlewares/validate.ts";
-import { pontoSchema, publicacaoSchema, listarPontosSchema } from "../validators/pontoSchemas.ts";
+import { pontoSchema, publicacaoSchema, listarPontosSchema, layoutSchema } from "../validators/pontoSchemas.ts";
 
 const router = Router();
 
@@ -46,6 +46,37 @@ const router = Router();
  *             properties:
  *               nome: { type: string, example: "Ficha da espada" }
  *               url: { type: string, example: "/uploads/ficha-espada.pdf" }
+ *     Layout:
+ *       type: object
+ *       required: [modelo, seccoes]
+ *       properties:
+ *         modelo:
+ *           type: string
+ *           enum: [destaque, lado-a-lado]
+ *           description: "destaque = imagem em destaque; lado-a-lado = imagem e texto lado a lado"
+ *           example: lado-a-lado
+ *         seccoes:
+ *           type: array
+ *           description: "As 4 secções, cada uma uma vez. A ordem do array é a ordem na página. A descrição não pode ser ocultada."
+ *           minItems: 4
+ *           maxItems: 4
+ *           items:
+ *             type: object
+ *             required: [tipo, visivel]
+ *             properties:
+ *               tipo: { type: string, enum: [descricao, galeria, video, documentos] }
+ *               visivel: { type: boolean }
+ *           example:
+ *             - { tipo: descricao, visivel: true }
+ *             - { tipo: documentos, visivel: true }
+ *             - { tipo: galeria, visivel: true }
+ *             - { tipo: video, visivel: false }
+ *     RespostaLayout:
+ *       type: object
+ *       properties:
+ *         layoutRascunho: { $ref: "#/components/schemas/Layout" }
+ *         layoutPublicado: { $ref: "#/components/schemas/Layout" }
+ *         porPublicar: { type: boolean, description: "true se o rascunho é diferente do publicado" }
  *
  * /api/pontos:
  *   get:
@@ -106,7 +137,7 @@ const router = Router();
  *       required: true
  *       schema: { type: string }
  *   get:
- *     summary: Ver um ponto (rascunho dá 404 ao visitante)
+ *     summary: Ver um ponto (rascunho dá 404 ao visitante). Traz o layoutPublicado, nunca o layoutRascunho.
  *     tags: [Pontos]
  *     responses:
  *       200: { description: Ponto }
@@ -194,6 +225,66 @@ const router = Router();
  *             schema: { type: string, format: binary }
  *       401: { description: Sem sessão }
  *       404: { description: Ponto não encontrado }
+ *
+ * /api/pontos/{id}/layout:
+ *   parameters:
+ *     - in: path
+ *       name: id
+ *       required: true
+ *       schema: { type: string }
+ *   get:
+ *     summary: Ver o layout em rascunho e o publicado (Utilizador+)
+ *     tags: [Pontos]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Os dois layouts
+ *         content:
+ *           application/json:
+ *             schema: { $ref: "#/components/schemas/RespostaLayout" }
+ *       401: { description: Sem sessão }
+ *       404: { description: Ponto não encontrado }
+ *   put:
+ *     summary: Guardar o layout em rascunho (Utilizador+). O guia só muda depois de publicar.
+ *     tags: [Pontos]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: "#/components/schemas/Layout" }
+ *     responses:
+ *       200:
+ *         description: Rascunho guardado
+ *         content:
+ *           application/json:
+ *             schema: { $ref: "#/components/schemas/RespostaLayout" }
+ *       400: { description: "Modelo ou secções inválidos (ex.: secção repetida, descrição oculta)" }
+ *       401: { description: Sem sessão }
+ *       404: { description: Ponto não encontrado }
+ *
+ * /api/pontos/{id}/layout/publicar:
+ *   post:
+ *     summary: Publicar o layout em rascunho (Gestor+). Passa a ser o que o visitante vê.
+ *     tags: [Pontos]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Layout publicado (porPublicar false)
+ *         content:
+ *           application/json:
+ *             schema: { $ref: "#/components/schemas/RespostaLayout" }
+ *       401: { description: Sem sessão }
+ *       403: { description: Sem permissão (Utilizador) }
+ *       404: { description: Ponto não encontrado }
  */
 router.get("/", optionalAuth, validate(listarPontosSchema, "query"), listar);
 router.get("/:id", optionalAuth, obter);
@@ -201,6 +292,9 @@ router.get("/:id/qrcode", requireAuth, gerarQrCode);
 router.post("/", requireAuth, validate(pontoSchema), criar);
 router.put("/:id", requireAuth, validate(pontoSchema), atualizar);
 router.patch("/:id/publicacao", requireAuth, requireRole("gestor", "admin"), validate(publicacaoSchema), mudarPublicacao);
+router.get("/:id/layout", requireAuth, obterLayout);
+router.put("/:id/layout", requireAuth, validate(layoutSchema), guardarLayout);
+router.post("/:id/layout/publicar", requireAuth, requireRole("gestor", "admin"), publicarLayout);
 router.delete("/:id", requireAuth, requireRole("gestor", "admin"), remover);
 
 export default router;

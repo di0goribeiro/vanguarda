@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIAS } from "../models/Ponto.ts";
+import { CATEGORIAS, MODELOS, SECCOES } from "../models/Ponto.ts";
 import { paginacao, ordenacao, simNao, idMongo } from "../utils/listagem.js";
 import { linkImagem, linkImagemOpcional, linkPdf, linkVideo } from "./links.js";
 
@@ -55,6 +55,24 @@ export const pontoSchema = z.object({
 // Publicar ou despublicar (só Gestor+)
 export const publicacaoSchema = z.object({
   publicado: z.boolean("O campo publicado tem de ser true ou false."),
+});
+
+// Layout da página do ponto. A ordem do array "seccoes" é a ordem na página.
+export const layoutSchema = z.object({
+  modelo: z.enum(MODELOS, `O modelo tem de ser: ${MODELOS.join(", ")}.`),
+  seccoes: z
+    .array(
+      z.object({
+        tipo: z.enum(SECCOES, `A secção tem de ser: ${SECCOES.join(", ")}.`),
+        visivel: z.boolean("O campo visivel tem de ser true ou false."),
+      }),
+      "As secções têm de ser uma lista."
+    )
+    // As 4 secções, cada uma uma só vez
+    .length(SECCOES.length, `Tem de haver ${SECCOES.length} secções: ${SECCOES.join(", ")}.`)
+    .refine((seccoes) => new Set(seccoes.map((s) => s.tipo)).size === seccoes.length, "Cada secção só pode aparecer uma vez.")
+    // A descrição é fixa: não se pode ocultar
+    .refine((seccoes) => seccoes.every((s) => s.tipo !== "descricao" || s.visivel), "A descrição não pode ser ocultada."),
 });
 
 // GET /api/pontos?page=1&limit=10&q=espada&sort=-titulo&sala=...&categoria=armaduras&publicado=true

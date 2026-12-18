@@ -3,6 +3,25 @@ import mongoose, { Schema, Types } from "mongoose";
 // Categorias das peças (as mesmas do filtro do backoffice)
 export const CATEGORIAS = ["armas-brancas", "armas-de-arremesso", "armaduras", "armas-de-fogo", "outras"] as const;
 
+// Modelos de apresentação da página do ponto 
+export const MODELOS = ["destaque", "lado-a-lado"] as const;
+
+// Secções da página do ponto. A descrição está sempre visível; as outras podem ser ocultadas.
+export const SECCOES = ["descricao", "galeria", "video", "documentos"] as const;
+
+export interface ILayout {
+  modelo: (typeof MODELOS)[number];
+  seccoes: { tipo: (typeof SECCOES)[number]; visivel: boolean }[]; // a ordem do array é a ordem na página
+}
+
+// Layout de um ponto novo: imagem em destaque e todas as secções visíveis, pela ordem normal
+export function layoutPorDefeito(): ILayout {
+  return {
+    modelo: "destaque",
+    seccoes: SECCOES.map((tipo) => ({ tipo, visivel: true })),
+  };
+}
+
 export interface IPonto {
   titulo: string;
   descricao: string;
@@ -13,7 +32,28 @@ export interface IPonto {
   videoUrl?: string;
   documentos: { nome: string; url: string }[];
   publicado: boolean;
+  layoutRascunho: ILayout;
+  layoutPublicado: ILayout;
 }
+
+// Configuração da página do ponto (usada no rascunho e na versão publicada)
+const layoutSchema = new Schema<ILayout>(
+  {
+    modelo: {
+      type: String,
+      enum: { values: MODELOS, message: "Modelo inválido" },
+      required: true,
+    },
+    seccoes: [
+      {
+        _id: false,
+        tipo: { type: String, enum: { values: SECCOES, message: "Secção inválida" }, required: true },
+        visivel: { type: Boolean, required: true },
+      },
+    ],
+  },
+  { _id: false }
+);
 
 const pontoSchema = new Schema<IPonto>(
   {
@@ -65,11 +105,15 @@ const pontoSchema = new Schema<IPonto>(
     ],
     // Novos pontos começam em rascunho (o visitante não os vê)
     publicado: { type: Boolean, default: false, index: true },
+    // Layout em edição no backoffice. select:false: não vai nas respostas normais (o visitante nunca o vê).
+    layoutRascunho: { type: layoutSchema, default: layoutPorDefeito, select: false },
+    // Layout que o guia usa. Só muda quando um Gestor publica o rascunho (RF18).
+    layoutPublicado: { type: layoutSchema, default: layoutPorDefeito },
   },
   { timestamps: true }
 );
 
-// Pesquisa por texto no título e na descrição (usada na T21)
+// Pesquisa por texto no título e na descrição.
 pontoSchema.index({ titulo: "text", descricao: "text" }, { default_language: "portuguese" });
 
 // Tira o __v das respostas

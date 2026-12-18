@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
 import QRCode from "qrcode";
-import type { QueryFilter } from "mongoose";
+import type { HydratedDocument, QueryFilter } from "mongoose";
 import Ponto from "../models/Ponto.js";
 import type { IPonto } from "../models/Ponto.js";
 import Sala from "../models/Sala.js";
@@ -12,9 +12,12 @@ import { paginar } from "../utils/listagem.js";
 import type { ListarPontosQuery } from "../validators/pontoSchemas.js";
 
 // Procura o ponto do :id. Se não existir, responde 404 e devolve null.
-async function encontrarPonto(req: Request, res: Response) {
+// comRascunho: traz também o layoutRascunho (que por defeito não vem, ver o modelo)
+async function encontrarPonto(req: Request, res: Response, comRascunho = false) {
   const id = req.params.id;
-  const ponto = mongoose.isValidObjectId(id) ? await Ponto.findById(id) : null;
+  const consulta = Ponto.findById(id);
+  if (comRascunho) consulta.select("+layoutRascunho");
+  const ponto = mongoose.isValidObjectId(id) ? await consulta : null;
   if (!ponto) res.status(404).json({ erro: "Ponto não encontrado." });
   return ponto;
 }
@@ -194,6 +197,58 @@ export async function gerarQrCode(req: Request, res: Response, next: NextFunctio
 
     res.attachment(`qrcode-ponto-${ponto.id}.png`); // faz o browser descarregar o ficheiro
     res.type("png").send(png);
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Resposta das rotas do layout: os dois layouts e se há alterações por publicar
+function respostaLayout(ponto: HydratedDocument<IPonto>) {
+  const { layoutRascunho, layoutPublicado } = ponto.toObject();
+  return {
+    layoutRascunho,
+    layoutPublicado,
+    porPublicar: JSON.stringify(layoutRascunho) !== JSON.stringify(layoutPublicado),
+  };
+}
+
+// GET /api/pontos/:id/layout (Utilizador+). O visitante só vê o layoutPublicado, no GET do ponto.
+export async function obterLayout(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const ponto = await encontrarPonto(req, res, true);
+    if (!ponto) return;
+
+    res.json(respostaLayout(ponto));
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PUT /api/pontos/:id/layout (Utilizador+). Só muda o rascunho: o guia não muda até publicar.
+export async function guardarLayout(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const ponto = await encontrarPonto(req, res, true);
+    if (!ponto) return;
+
+    ponto.layoutRascunho = req.body;
+    await ponto.save();
+
+    res.json(respostaLayout(ponto));
+  } catch (err) {
+    if (!responderErroMongoose(err, res)) next(err);
+  }
+}
+
+// POST /api/pontos/:id/layout/publicar (Gestor+). Copia o rascunho para o layout publicado.
+export async function publicarLayout(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const ponto = await encontrarPonto(req, res, true);
+    if (!ponto) return;
+
+    ponto.layoutPublicado = ponto.toObject().layoutRascunho;
+    await ponto.save();
+
+    res.json(respostaLayout(ponto));
   } catch (err) {
     next(err);
   }
