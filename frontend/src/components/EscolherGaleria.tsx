@@ -5,6 +5,7 @@ import Mensagem from "./Mensagem";
 import { useEnvio } from "../hooks/useEnvio";
 import { enviarImagem, erroImagem } from "../api/uploads";
 import type { ImagemGaleria } from "../types/ponto";
+import Miniatura from "./Miniatura";
 
 // Máximo da API (validators/pontoSchemas.ts)
 export const MAX_GALERIA = 10;
@@ -58,7 +59,7 @@ export default function EscolherGaleria({ imagens, aoMudar, erros }: Props) {
         <ul className="lista-ficheiros">
           {imagens.map((imagem, i) => (
             <li key={imagem.url} className="item-ficheiro">
-              <img className="miniatura" src={imagem.url} alt={`Imagem ${i + 1} da galeria`} />
+              <Miniatura url={imagem.url} alt={`Imagem ${i + 1} da galeria`} />
               <Campo
                 rotulo={`Fonte e licença da imagem ${i + 1}`}
                 maxLength={200}

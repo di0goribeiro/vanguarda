@@ -44,6 +44,8 @@ export default function PaginaPonto({ ponto, layout }: Props) {
 
 // Conteúdo de uma secção
 function Seccao({ tipo, ponto }: { tipo: TipoSeccao; ponto: Ponto }) {
+  const [galeriaComErro, setGaleriaComErro] = useState<string[]>([]); // links da galeria que não carregaram
+
   if (tipo === "descricao") {
     return (
       <section className="ponto-seccao">
@@ -58,14 +60,21 @@ function Seccao({ tipo, ponto }: { tipo: TipoSeccao; ponto: Ponto }) {
       <section className="ponto-seccao">
         <h2>{NOMES_SECCOES.galeria}</h2>
         <ul className="ponto-galeria">
-          {(ponto.galeria ?? []).map((imagem, i) => (
-            <li key={imagem.url}>
-              <figure>
-                <img src={imagem.url} alt={`${ponto.titulo}, imagem ${i + 1} da galeria`} loading="lazy" />
-                <figcaption>{imagem.creditos}</figcaption>
-              </figure>
-            </li>
-          ))}
+          {(ponto.galeria ?? [])
+            .filter((imagem) => !galeriaComErro.includes(imagem.url)) // as que falharam ficam escondidas
+            .map((imagem, i) => (
+              <li key={imagem.url}>
+                <figure>
+                  <img
+                    src={imagem.url}
+                    alt={`${ponto.titulo}, imagem ${i + 1} da galeria`}
+                    loading="lazy"
+                    onError={() => setGaleriaComErro((atuais) => [...atuais, imagem.url])}
+                  />
+                  <figcaption>{imagem.creditos}</figcaption>
+                </figure>
+              </li>
+            ))}
         </ul>
       </section>
     );
