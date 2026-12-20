@@ -12,12 +12,12 @@ import { URL_SALAS } from "../../api/salas";
 import { GESTOR_OU_ADMIN } from "../../types/user";
 import { CATEGORIAS, NOMES_CATEGORIAS, type ListaPontos, type Ponto } from "../../types/ponto";
 import type { ListaSalas } from "../../types/sala";
+import Miniatura from "../../components/Miniatura";
 
 const FILTROS_INICIAIS: FiltrosPontos = { pagina: 1, pesquisa: "", sala: "", categoria: "", estado: "", ordem: "titulo" };
 
 // Ecrã da lista de pontos de interesse: pesquisa, filtros por sala,
 // categoria e estado, ordenação, paginação, QR Code para descarregar e ações.
-// O formulário de editar é a T32 (/backoffice/pontos/:id).
 // Esconder botões é só para a interface: quem protege é a API.
 export default function Pontos() {
   const { user } = useAuth();
@@ -211,11 +211,7 @@ export default function Pontos() {
                 {dados.pontos.map((ponto) => (
                   <tr key={ponto._id}>
                     <td>
-                      {ponto.imagem?.url ? (
-                        <img className="miniatura" src={ponto.imagem.url} alt="" loading="lazy" />
-                      ) : (
-                        <span className="miniatura vazia" aria-label="Sem imagem" role="img" />
-                      )}
+                      <Miniatura url={ponto.imagem?.url} />
                     </td>
                     <td>{ponto.titulo}</td>
                     <td>{ponto.sala?.nome ?? "—"}</td>

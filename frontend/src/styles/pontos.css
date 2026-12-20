@@ -11,9 +11,15 @@
   background: var(--img);
 }
 
-/* Sem imagem: quadrado vazio com a mesma cor */
+/* Sem imagem (ou ficheiro que não existe): quadrado com o texto ao centro */
 .miniatura.vazia {
-  opacity: 0.4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.625rem;
+  line-height: 1.1;
+  color: var(--imgfg);
 }
 
 /* Links (<a>) com ar de chip: "Descarregar" e "Editar" */

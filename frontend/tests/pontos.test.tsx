@@ -143,6 +143,19 @@ describe("Backoffice: lista de pontos", () => {
     expect(ultimoGet(fetchFalso)).toContain("sort=titulo");
   });
 
+  it("imagem que não carrega mostra 'Sem imagem' em vez da imagem partida", async () => {
+    apiDosPontos(PONTOS);
+    abrir();
+
+    const primeira = within(await linha("Espada longa"));
+    const imagem = document.querySelector('img[src="/uploads/espada.jpg"]');
+    expect(imagem).not.toBeNull();
+
+    fireEvent.error(imagem!); // o browser não encontrou o ficheiro
+    expect(primeira.getByRole("img", { name: "Sem imagem" })).toBeInTheDocument();
+    expect(document.querySelector('img[src="/uploads/espada.jpg"]')).toBeNull();
+  });
+  
   it("filtro 'Sala' tem as salas da API e vai no pedido", async () => {
     const fetchFalso = apiDosPontos(PONTOS);
     abrir();

@@ -273,6 +273,19 @@ describe("Uploads do ponto", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remover imagem 2 da galeria" }));
     expect(screen.queryByLabelText("Fonte e licença da imagem 2")).not.toBeInTheDocument();
   });
+
+  it("imagem da galeria que não carrega mostra 'Sem imagem'", async () => {
+    apiFalsa(ESPADA);
+    abrir("/backoffice/pontos/p1");
+    await esperarFormulario();
+
+    fireEvent.error(screen.getByRole("img", { name: "Imagem 1 da galeria" })); // o browser não encontrou o ficheiro
+    expect(screen.queryByRole("img", { name: "Imagem 1 da galeria" })).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Sem imagem" })).toBeInTheDocument();
+    // Os créditos e o botão Remover continuam lá
+    expect(screen.getByLabelText("Fonte e licença da imagem 1")).toHaveValue("Foto de Ana Silva, CC BY 4.0");
+    expect(screen.getByRole("button", { name: "Remover imagem 1 da galeria" })).toBeInTheDocument();
+  });
 });
 
 describe("QR Code e publicar", () => {

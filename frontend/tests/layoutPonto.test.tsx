@@ -192,6 +192,16 @@ describe("Ecrã do layout: pré-visualização (RF18)", () => {
     expect(within(pagina()).getByRole("link", { name: "Ver vídeo no YouTube" })).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  it("imagem da galeria que não carrega fica escondida", async () => {
+    apiFalsa();
+    abrir();
+    await esperarEcra();
+
+    const imagem = within(pagina()).getByRole("img", { name: "Espada longa, imagem 1 da galeria" });
+    fireEvent.error(imagem); // o browser não encontrou o ficheiro
+    expect(within(pagina()).queryByRole("img", { name: "Espada longa, imagem 1 da galeria" })).not.toBeInTheDocument();
+  });
+  
   it("muda logo ao escolher o modelo, antes de guardar", async () => {
     apiFalsa();
     abrir();
