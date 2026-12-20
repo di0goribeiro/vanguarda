@@ -1,4 +1,4 @@
-import type { DadosPonto, Ponto } from "../types/ponto";
+import type { DadosPonto, Layout, Ponto, RespostaLayout } from "../types/ponto";
 import { api } from "./cliente";
 
 // Pedidos dos pontos de interesse.
@@ -49,3 +49,17 @@ export function mudarPublicacaoPonto(id: string, publicado: boolean) {
 export function removerPonto(id: string) {
   return api.delete<null>(urlPonto(id));
 }
+
+// Layout da página do ponto (Utilizador+): o rascunho e o publicado
+export const urlLayout = (id: string) => `${urlPonto(id)}/layout`;
+
+// Utilizador+. Só muda o rascunho: o guia não muda.
+export function guardarLayout(id: string, layout: Layout) {
+  return api.put<RespostaLayout>(urlLayout(id), layout);
+}
+
+// Só Gestor e Administrador. O rascunho guardado passa a ser o que o visitante vê.
+export function publicarLayout(id: string) {
+  return api.post<RespostaLayout>(`${urlLayout(id)}/publicar`);
+}
+

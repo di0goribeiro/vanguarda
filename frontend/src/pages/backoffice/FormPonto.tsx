@@ -214,6 +214,11 @@ export default function FormPonto({ ponto }: Props) {
               {publicado ? "Despublicar" : "Publicar"}
             </button>
           )}
+          {id && (
+            <Link className="chip" to={`/backoffice/pontos/${encodeURIComponent(id)}/layout`}>
+              Layout da página
+            </Link>
+          )}
           {!bloqueado && (
             // O botão está fora do <form>: o atributo "form" liga-o ao formulário
             <button className="botao pequeno" type="submit" form="form-ponto" disabled={aEnviar}>

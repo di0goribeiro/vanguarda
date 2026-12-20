@@ -1,0 +1,203 @@
+/* ---------- Página do ponto (T35: pré-visualização; T37: guia) ---------- */
+/* Mockups: Ponto (destaque, telemóvel), m-ponto-lado (lado a lado, telemóvel) e pc-ponto (PC).
+   Usa @container em vez de @media: o tamanho depende da caixa .ponto-caixa e não do ecrã.
+   Assim a pré-visualização "Telemóvel" fica igual ao guia num telemóvel, mesmo num PC. */
+
+.ponto-caixa {
+  container-type: inline-size;
+}
+
+/* Telemóvel (por defeito): tudo numa coluna */
+.ponto-pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "imagem"
+    "cabecalho"
+    "seccoes";
+  gap: 14px;
+  color: var(--fg);
+}
+
+.ponto-imagem {
+  grid-area: imagem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ponto-imagem img {
+  width: 100%;
+  height: 230px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--img);
+}
+
+.ponto-imagem figcaption,
+.ponto-galeria figcaption {
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.ponto-cabecalho {
+  grid-area: cabecalho;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ponto-cabecalho h1 {
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+.ponto-seccoes {
+  grid-area: seccoes;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ponto-seccao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ponto-seccao h2 {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 15px;
+}
+
+.ponto-descricao {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--txt2);
+  white-space: pre-line; /* mantém os parágrafos escritos no backoffice */
+}
+
+/* Galeria: 3 imagens por linha */
+.ponto-galeria {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ponto-galeria figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ponto-galeria img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--img);
+}
+
+.ponto-documentos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Vídeo e PDFs: cartões com 44 px de altura para o dedo (RNF08) */
+.ponto-ligacao {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  color: var(--fg);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.ponto-ligacao:hover {
+  border-color: var(--acc);
+}
+
+.ponto-ligacao:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* Lado a lado no telemóvel (m-ponto-lado): imagem pequena ao lado do título */
+.ponto-pagina.lado-a-lado {
+  grid-template-columns: 40% minmax(0, 1fr); /* na mockup: 140 px num ecrã de 360 */
+  grid-template-areas:
+    "imagem cabecalho"
+    "seccoes seccoes";
+  align-items: start;
+}
+
+.ponto-pagina.lado-a-lado .ponto-imagem img {
+  height: 180px;
+}
+
+.ponto-pagina.lado-a-lado .ponto-cabecalho h1 {
+  font-size: 21px;
+}
+
+/* Sem imagem: o título ocupa a linha toda */
+.ponto-pagina.lado-a-lado:not(:has(.ponto-imagem)) {
+  grid-template-areas:
+    "cabecalho cabecalho"
+    "seccoes seccoes";
+}
+
+/* ---------- PC (caixa com 600 px ou mais) ---------- */
+@container (min-width: 600px) {
+  .ponto-pagina {
+    gap: 20px;
+  }
+
+  .ponto-cabecalho h1 {
+    font-size: 32px;
+  }
+
+  .ponto-pagina.destaque .ponto-imagem img {
+    height: 420px;
+  }
+
+  /* pc-ponto: imagem à esquerda; título e secções à direita */
+  .ponto-pagina.lado-a-lado {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "imagem cabecalho"
+      "imagem seccoes";
+    grid-template-rows: auto 1fr; /* as secções começam logo a seguir ao título */
+    column-gap: 32px;
+  }
+
+  .ponto-pagina.lado-a-lado .ponto-imagem img {
+    height: 420px;
+  }
+
+  .ponto-pagina.lado-a-lado .ponto-cabecalho h1 {
+    font-size: 32px;
+  }
+
+  .ponto-pagina.lado-a-lado:not(:has(.ponto-imagem)) {
+    grid-template-areas:
+      "cabecalho cabecalho"
+      "seccoes seccoes";
+  }
+
+  .ponto-descricao {
+    font-size: 16px;
+  }
+}
