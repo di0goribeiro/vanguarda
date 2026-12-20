@@ -14,6 +14,39 @@ export const NOMES_CATEGORIAS: Record<Categoria, string> = {
   outras: "Outras",
 };
 
+// Modelos da página do ponto e secções que se podem ordenar e ocultar.
+// Os mesmos valores da API (models/Ponto.ts).
+export const MODELOS = ["destaque", "lado-a-lado"] as const;
+export const SECCOES = ["descricao", "galeria", "video", "documentos"] as const;
+
+export type Modelo = (typeof MODELOS)[number];
+export type TipoSeccao = (typeof SECCOES)[number];
+
+export const NOMES_MODELOS: Record<Modelo, string> = {
+  destaque: "Imagem em destaque",
+  "lado-a-lado": "Imagem e texto lado a lado",
+};
+
+export const NOMES_SECCOES: Record<TipoSeccao, string> = {
+  descricao: "Descrição",
+  galeria: "Galeria",
+  video: "Vídeo",
+  documentos: "Documentos",
+};
+
+// Configuração da página do ponto. A ordem do array "seccoes" é a ordem na página.
+export interface Layout {
+  modelo: Modelo;
+  seccoes: { tipo: TipoSeccao; visivel: boolean }[];
+}
+
+// Resposta de GET, PUT /api/pontos/:id/layout e POST .../layout/publicar
+export interface RespostaLayout {
+  layoutRascunho: Layout;
+  layoutPublicado: Layout;
+  porPublicar: boolean; // true = o rascunho é diferente do que o visitante vê
+}
+
 // Imagem da galeria: a fonte e a licença são obrigatórias
 export interface ImagemGaleria {
   url: string;
@@ -41,6 +74,7 @@ export interface Ponto {
   videoUrl?: string;
   documentos?: Documento[];
   publicado: boolean;
+  layoutPublicado?: Layout; // o que o guia mostra (a API nunca manda o rascunho aqui)
 }
 
 // Dados que o formulário envia (POST e PUT /api/pontos). A sala vai só com o id.
@@ -58,4 +92,12 @@ export interface DadosPonto {
 // Resposta de GET /api/pontos
 export interface ListaPontos extends Paginas {
   pontos: Ponto[];
+}
+
+// Diz se a secção tem conteúdo. Sem conteúdo, a secção não aparece (nem no guia).
+export function temConteudo(ponto: Ponto, tipo: TipoSeccao): boolean {
+  if (tipo === "galeria") return (ponto.galeria ?? []).length > 0;
+  if (tipo === "video") return !!ponto.videoUrl;
+  if (tipo === "documentos") return (ponto.documentos ?? []).length > 0;
+  return true; // a descrição é obrigatória
 }

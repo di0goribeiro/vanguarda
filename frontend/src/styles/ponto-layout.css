@@ -1,0 +1,119 @@
+/* ---------- Layout da página do ponto (T35, mockup bo-layout) ---------- */
+/* A lista com ↑ ↓ (.lista-ordem, .item-ordem) vem de percursos.css; as etiquetas de listas.css */
+
+/* Opções à esquerda e pré-visualização à direita; no telemóvel ficam uma por baixo da outra */
+.layout-grelha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.layout-opcoes {
+  flex: 1 1 400px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.layout-opcoes fieldset {
+  margin: 0;
+  min-width: 0;
+}
+
+.layout-opcoes legend {
+  padding: 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.layout-previa {
+  flex: 999 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.layout-previa p {
+  margin: 0;
+}
+
+/* Rádio ou caixa de seleção com o texto ao lado (44 px de altura para o dedo) */
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.opcao input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--acc);
+}
+
+/* Nome da secção: não parte a meio ("2." numa linha e "Galeria" noutra) */
+.seccao-nome {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+/* "Visível"/"Oculta"/"Fixa" sempre com a mesma largura, para os botões ficarem alinhados */
+.item-ordem .visivel {
+  min-width: 80px;
+}
+
+/* "Rascunho por publicar" e "Alterações por guardar" */
+.etiqueta.por-publicar {
+  background: var(--warn);
+  color: var(--warnfg);
+}
+
+/* Caixa da pré-visualização: o PC desliza para o lado se não couber */
+.previa-caixa {
+  overflow-x: auto;
+  padding: 4px;
+}
+
+/* Moldura de telemóvel (360 px de ecrã, a largura mínima pedida no RNF08) */
+.previa {
+  margin: 0 auto;
+  padding: 16px;
+  background: var(--bg);
+  overflow-y: auto;
+}
+
+.previa.telemovel {
+  width: 376px; /* 360 px de ecrã + 2 × 8 px de moldura */
+  max-width: 100%; /* num telemóvel a sério, encolhe para caber */
+  max-height: 680px;
+  border: 8px solid #1f1b16;
+  border-radius: 28px;
+}
+
+/* Moldura de PC: ocupa a largura toda, mas nunca menos do que a largura de PC
+   da página do ponto (600 px, ver ponto-pagina.css) */
+.previa.pc {
+  width: 100%;
+  min-width: 640px; /* 600 + 2 × 16 px de margem + borda */
+  max-height: 640px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+}
+
+/* Telemóvel estreito: o nome da secção numa linha e os botões por baixo (todas iguais) */
+@media (max-width: 479px) {
+  .seccao-nome {
+    flex-basis: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout-opcoes {
+    max-width: 440px;
+  }
+}

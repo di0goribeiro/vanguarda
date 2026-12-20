@@ -14,7 +14,9 @@ import Inicio from "../pages/guia/Inicio";
 import Salas from "../pages/backoffice/Salas";
 import Pontos from "../pages/backoffice/Pontos";
 import EditarPonto from "../pages/backoffice/EditarPonto";
+import LayoutPonto from "../pages/backoffice/LayoutPonto";
 import Percursos from "../pages/backoffice/Percursos";
+
 
 // Primeira página do backoffice: o Utilizador não tem dashboard
 function InicioBackoffice() {
@@ -55,6 +57,7 @@ export default function AppRoutes() {
           <Route path="salas" element={<Salas />} />
           <Route path="pontos" element={<Pontos />} />
           <Route path="pontos/:id" element={<EditarPonto />} />
+          <Route path="pontos/:id/layout" element={<LayoutPonto />} />
           <Route path="percursos" element={<Percursos />} />
           <Route path="desafios" element={<EmConstrucao titulo="Desafios" />} />
           <Route path="chat" element={<EmConstrucao titulo="Chat" />} />
