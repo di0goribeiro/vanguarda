@@ -1,16 +1,21 @@
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import Carregando from "../../components/Carregando";
 import Mensagem from "../../components/Mensagem";
 import PaginaPonto from "../../components/PaginaPonto";
 import { useApi } from "../../hooks/useApi";
 import { urlPonto } from "../../api/pontos";
+import { urlPercurso } from "../../api/percursos";
 import { layoutPorDefeito, type Ponto as DadosPonto } from "../../types/ponto";
+import { linkPontoNoPercurso, pontosDoGuia, type Percurso } from "../../types/percurso";
 
 // Página do ponto no guia (/guia/pontos/:id).
 // Abre a partir dos cartões das Salas e do QR Code junto da peça.
 // Usa o mesmo PaginaPonto da pré-visualização do backoffice, mas sempre com o layout PUBLICADO.
 export default function Ponto() {
   const { id = "" } = useParams();
+// Aberta a partir de um percurso (?percurso=<id>), mostra "2 de 3" e Anterior/Seguinte 
+  const [parametros] = useSearchParams();
+  const idPercurso = parametros.get("percurso");
   const { dados, erro, status, aCarregar, recarregar } = useApi<{ ponto: DadosPonto }>(urlPonto(id));
 
   if (aCarregar) return <Carregando />;
@@ -50,6 +55,67 @@ export default function Ponto() {
       )}
       {/* Só o layout publicado. Se faltar, usa o mesmo de defeito que a API. */}
       <PaginaPonto ponto={ponto} layout={ponto.layoutPublicado ?? layoutPorDefeito()} />
+      {idPercurso && <NoPercurso key={idPercurso} idPercurso={idPercurso} idPonto={ponto._id} />}
     </section>
+  );
+}
+
+interface PropsPercurso {
+  idPercurso: string;
+  idPonto: string;
+}
+
+// Ao mudar de ponto, a página nova abre no topo (o browser ficava no fundo, onde estava o botão)
+function irParaOTopo() {
+  window.scrollTo(0, 0);
+}
+
+// Caixa do percurso: nome, "2 de 3" e os botões Anterior/Seguinte.
+// Se o percurso não existir, estiver em rascunho ou não tiver este ponto, não mostra nada:
+// a página do ponto continua a funcionar sozinha.
+function NoPercurso({ idPercurso, idPonto }: PropsPercurso) {
+  const { dados } = useApi<{ percurso: Percurso }>(urlPercurso(idPercurso));
+  const percurso = dados?.percurso;
+  if (!percurso || !percurso.publicado) return null;
+
+  const pontos = pontosDoGuia(percurso);
+  const posicao = pontos.findIndex((p) => p._id === idPonto);
+  if (posicao < 0) return null;
+
+  const anterior = pontos[posicao - 1];
+  const seguinte = pontos[posicao + 1];
+  const linkPercurso = `/guia/percursos/${encodeURIComponent(percurso._id)}`;
+
+  return (
+    <nav className="cartao no-percurso" aria-label="Percurso">
+      <div className="linha entre">
+        <Link to={linkPercurso}>
+          <b>Percurso: {percurso.nome}</b>
+        </Link>
+        <span className="mut">
+          {posicao + 1} de {pontos.length}
+        </span>
+      </div>
+      {/* A barra só repete o "2 de 3" (o leitor de ecrã já lê o texto) */}
+      <div className="barra-percurso" aria-hidden="true">
+        <div style={{ width: `${((posicao + 1) / pontos.length) * 100}%` }} />
+      </div>
+      <div className="linha">
+        {anterior && (
+          <Link className="botao secundario" to={linkPontoNoPercurso(anterior._id, percurso._id)} onClick={irParaOTopo}>
+            ← Anterior
+          </Link>
+        )}
+        {seguinte ? (
+          <Link className="botao" to={linkPontoNoPercurso(seguinte._id, percurso._id)} onClick={irParaOTopo}>
+            Seguinte →
+          </Link>
+        ) : (
+          <Link className="botao" to={linkPercurso}>
+            Voltar ao percurso
+          </Link>
+        )}
+      </div>
+    </nav>
   );
 }
