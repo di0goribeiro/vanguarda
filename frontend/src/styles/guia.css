@@ -1,4 +1,4 @@
-/* ---------- Guia: Início e Salas (T36) e página do ponto (T37) ---------- */
+/* ---------- Guia: Início e Salas (T36), página do ponto (T37) e percursos (T38) ---------- */
 
 /* Segundo botão ("Ver percursos"): contorno em vez de cor cheia */
 .botao.secundario {
@@ -175,4 +175,217 @@
 /* "Ver as salas" do "Peça não encontrada": do tamanho do texto, não da linha toda */
 .guia-ponto > .botao {
   align-self: flex-start;
+}
+
+/* ---------- Percursos (T38) ---------- */
+
+.guia-percursos {
+  max-width: 1040px;
+}
+
+.guia-percursos p,
+.guia-percurso p {
+  margin: 0;
+}
+
+/* Cartões dos percursos: 1 coluna a 360 px, mais colunas em ecrãs largos */
+.percursos-guia {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.percurso-guia {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+/* Imagem do 1.º ponto, da largura do cartão */
+.percurso-guia .miniatura {
+  width: 100%;
+  height: 120px;
+  margin-bottom: 6px;
+}
+
+.percurso-guia b {
+  overflow-wrap: anywhere;
+}
+
+.percurso-guia .mut {
+  font-size: 13px;
+}
+
+/* Percurso aberto (na lista ao lado, no PC) */
+.percurso-guia.aberto {
+  border: 2px solid var(--acc);
+}
+
+.percurso-guia:hover,
+.passo-percurso:hover {
+  border-color: var(--acc);
+}
+
+.percurso-guia:focus-visible,
+.passo-percurso:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* Um percurso */
+
+/* Telemóvel: só o percurso. A lista ao lado só aparece no PC. */
+.guia-percurso-lado {
+  display: none;
+}
+
+.guia-percurso {
+  flex: 1;
+  min-width: 0;
+  max-width: 760px;
+}
+
+.descricao-percurso {
+  max-width: 65ch;
+  line-height: 1.6;
+  color: var(--txt2);
+  white-space: pre-line;
+}
+
+/* Pontos pela ordem: nº, imagem, título e sala (44 px de altura ou mais, RNF08) */
+.passos-percurso {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passo-percurso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.numero-passo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--tag);
+  color: var(--tagfg);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.passo-percurso .miniatura {
+  flex: none;
+}
+
+.passo-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.passo-texto .mut {
+  font-size: 13px;
+}
+
+/* Caixa do percurso na página do ponto  */
+
+.no-percurso {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 760px;
+  padding: 14px 16px;
+}
+
+.no-percurso a:not(.botao) {
+  color: var(--fg);
+}
+
+.barra-percurso {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.barra-percurso div {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--acc);
+}
+
+/* PC: lista dos percursos à esquerda e o percurso à direita */
+
+@media (min-width: 1024px) {
+  .guia-percurso-grelha {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .guia-percurso-lado {
+    display: block;
+    flex: none;
+    width: 300px;
+  }
+
+  /* Na lista ao lado os cartões são um por baixo do outro e sem imagem */
+  .guia-percurso-lado .percursos-guia {
+    grid-template-columns: 1fr;
+  }
+
+  .guia-percurso-lado .miniatura {
+    display: none;
+  }
+
+  /* Pontos em grelha de 3, com a imagem por cima */
+  .passos-percurso {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .passo-percurso {
+    height: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 8px 12px;
+  }
+
+  .passo-percurso .miniatura {
+    width: 100%;
+    height: 110px;
+  }
+
+  .numero-passo {
+    align-self: flex-start;
+  }
 }

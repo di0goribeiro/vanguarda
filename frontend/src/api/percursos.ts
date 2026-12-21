@@ -5,6 +5,9 @@ import { api } from "./cliente";
 
 export const URL_PERCURSOS = "/api/percursos";
 
+// Percursos do guia: só os publicados, por nome (mesmo com sessão da equipa)
+export const URL_PERCURSOS_GUIA = `${URL_PERCURSOS}?publicado=true&limit=50&sort=nome`;
+
 export interface FiltrosPercursos {
   pagina: number;
   pesquisa: string; // parte do nome
