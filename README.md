@@ -17,7 +17,15 @@
 
 ---
 
-> ⚠️ **README provisório.** Vai ser atualizado ao longo dos sprints.
+## 🌐 Online
+
+| | Endereço |
+| --- | --- |
+| Guia de visita | https://vanguarda.vercel.app/guia |
+| Backoffice | https://vanguarda.vercel.app/backoffice |
+| API (Swagger) | https://vanguarda-api.onrender.com/api/docs |
+
+> O backend está no plano grátis do Render: depois de 15 minutos sem uso adormece e o primeiro pedido demora cerca de 1 minuto.
 
 ## 📜 Sobre o projeto
 
@@ -33,48 +41,58 @@ Projeto desenvolvido para a UC de **Programação Web Avançada** (CTeSP, ESTG-I
 | Parte | Tecnologias |
 | --- | --- |
 | Frontend | React, TypeScript, Vite, React Router, PWA |
-| Backend | Node.js, Express (MVC), JavaScript (ES Modules) |
-| Base de dados | MongoDB Atlas e Mongoose |
+| Backend | Node.js, Express (MVC), TypeScript (ES Modules), Zod, Multer |
+| Base de dados | MongoDB Atlas e Mongoose (imagens e PDFs também ficam na BD) |
+| Autenticação | JWT em cookie `httpOnly`, perfis Administrador, Gestor, Utilizador e Visitante |
 | Documentação da API | Swagger / OpenAPI em `/api/docs` |
 | Tempo real | Socket.io (chat) |
-| Testes | Vitest e Testing Library |
-| Qualidade | ESLint e Prettier |
+| Testes | Vitest, Supertest, mongodb-memory-server e Testing Library |
+| Qualidade | ESLint |
+| Alojamento | Render (backend) e Vercel (frontend) |
 
 ## 📁 Estrutura
 
 ```
 vanguarda/
 ├── backend/          API Express (MVC)
-│   └── src/
-│       ├── config/       ligação à BD e Swagger
-│       ├── models/       esquemas Mongoose
-│       ├── controllers/  lógica de cada pedido
-│       ├── routes/       endpoints da API
-│       ├── middlewares/  autenticação, perfis, uploads e erros
-│       ├── services/     QR e pagamento simulado
-│       ├── sockets/      chat
-│       └── seed/         dados de demonstração
+│   ├── src/
+│   │   ├── config/       configuração, ligação à BD e Swagger
+│   │   ├── models/       esquemas Mongoose
+│   │   ├── controllers/  lógica de cada pedido
+│   │   ├── routes/       endpoints da API
+│   │   ├── middlewares/  autenticação, perfis, validação, uploads e erros
+│   │   ├── validators/   esquemas Zod
+│   │   ├── utils/        paginação e erros
+│   │   ├── scripts/      criar o administrador
+│   │   └── seed/         dados de demonstração
+│   └── tests/        testes da API
 ├── frontend/         aplicação React (guia e backoffice)
-│   └── src/
-│       ├── api/          pedidos ao backend
-│       ├── components/   componentes reutilizáveis
-│       ├── contexts/     sessão, tema e carrinho
-│       ├── pages/        ecrãs do guia e do backoffice
-│       └── routes/       rotas protegidas
+│   ├── src/
+│   │   ├── api/          pedidos ao backend
+│   │   ├── components/   componentes reutilizáveis e layouts
+│   │   ├── contexts/     sessão e tema
+│   │   ├── hooks/        useApi, useEnvio, useAuth, useTema
+│   │   ├── pages/        ecrãs do guia e do backoffice
+│   │   ├── routes/       rotas e rotas protegidas
+│   │   ├── styles/       CSS
+│   │   └── types/        tipos TypeScript
+│   ├── tests/        testes dos ecrãs
+│   └── vercel.json   proxy para a API e rotas do React Router
 └── docs/             relatório e imagens
 ```
 
-## 🚀 Como correr
+## 🚀 Como correr no PC
 
 ### Requisitos
-- Node.js 20 ou superior
+- Node.js 24
 - Conta no MongoDB Atlas
 
 ### Backend
 ```bash
 cd backend
 npm install
-cp .env.example .env    # preencher MONGODB_URI, JWT_SECRET e DEMO_PASSWORD
+cp .env.example .env    # preencher MONGODB_URI, JWT_SECRET, ADMIN_* e DEMO_PASSWORD
+npm run criar-admin     # cria o administrador
 npm run seed            # cria as contas de demonstração
 npm run dev
 ```
@@ -84,10 +102,27 @@ A API fica em http://localhost:3000 e a documentação em http://localhost:3000/
 ```bash
 cd frontend
 npm install
-cp .env.example .env
 npm run dev
 ```
-A aplicação fica em http://localhost:5173.
+A aplicação fica em http://localhost:5173. O Vite envia os pedidos de `/api` e `/uploads` para o backend.
+
+### Testes
+```bash
+cd backend && npm test
+cd frontend && npm test
+```
+
+## ☁️ Deploy
+
+| Parte | Onde | Configuração |
+| --- | --- | --- |
+| Backend | Render (Web Service, plano Free) | Root Directory `backend`, Build `npm ci --include=dev && npm run build`, Start `npm start`, Health Check `/api/health` |
+| Frontend | Vercel | Root Directory `frontend`, preset Vite |
+| Base de dados | MongoDB Atlas | BD `vanguarda`, utilizador só com `readWrite` nessa BD, IPs de saída do Render na Network Access |
+
+Variáveis de ambiente no Render: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL` (endereço da Vercel) e `TRUST_PROXY`.
+
+O frontend chama a API pelo próprio endereço da Vercel (`/api/...` e `/uploads/...`), e o `vercel.json` reencaminha esses pedidos para o Render. Assim o cookie da sessão é do mesmo site e funciona em todos os browsers.
 
 ## 👤 Contas de demonstração
 
@@ -102,10 +137,13 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 ## 🗺️ Estado
 
 - [x] Planeamento e mockups
-- [ ] Estrutura do projeto
-- [ ] Backend base e autenticação
-- [ ] Museu, salas e pontos de interesse
-- [ ] Percursos e desafios
+- [x] Estrutura do projeto
+- [x] Backend base e autenticação
+- [x] Museu, salas e pontos de interesse
+- [x] Percursos e layouts dos pontos
+- [x] Guia: início, salas e página do ponto
+- [x] Deploy (Render e Vercel)
+- [ ] Desafios
 - [ ] Loja e encomendas
 - [ ] Chat e dashboards
 - [ ] Testes, relatório e entrega

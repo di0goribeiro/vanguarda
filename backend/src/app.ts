@@ -14,13 +14,23 @@ import salaRoutes from "./routes/salaRoutes.js";
 import pontoRoutes from "./routes/pontoRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 import percursoRoutes from "./routes/percursoRoutes.js";
+import { obter as obterFicheiro } from "./controllers/uploadController.js";
 
 const app = express();
+
+// Em produção há proxies à frente da API (Vercel e Render).
+// Sem isto, o req.ip seria o do proxy e o limite de logins apanhava todos ao mesmo tempo.
+app.set("trust proxy", config.trustProxy);
 
 app.use(helmet());
 app.use(cors({ origin: config.frontendUrl, credentials: true })) // Só o nosso frontend pode chamar API.
 app.use(express.json());
 app.use(cookieParser());
+// As respostas da API nunca ficam em cache (nem no browser, nem na Vercel)
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(specs));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
@@ -31,19 +41,22 @@ app.use("/api/pontos", pontoRoutes);
 app.use("/api/percursos", percursoRoutes);
 app.use("/api/uploads", uploadRoutes);
 
-// Ficheiros enviados (imagens e PDFs), ex.: GET /uploads/abc.jpg
-app.use(
-  "/uploads",
-  express.static(config.pastaUploads, {
-    index: false,
-    setHeaders: (res, caminho) => {
-      // Deixa o frontend (outro endereço) mostrar as imagens
-      res.set("Cross-Origin-Resource-Policy", "cross-origin");
-      // PDFs são descarregados, não abertos dentro do nosso site
-      if (caminho.endsWith(".pdf")) res.attachment();
-    },
-  })
-);
+/**
+ * @swagger
+ * /uploads/{nome}:
+ *   get:
+ *     summary: Ver uma imagem ou descarregar um PDF enviado
+ *     tags: [Uploads]
+ *     parameters:
+ *       - in: path
+ *         name: nome
+ *         required: true
+ *         schema: { type: string, example: 3f2b9c1e-8a4d-4c5e-9b7a-1d2e3f4a5b6c.jpg }
+ *     responses:
+ *       200: { description: O ficheiro }
+ *       404: { description: Ficheiro não encontrado }
+ */
+app.get("/uploads/:nome", obterFicheiro);
 
 
 //Rotas

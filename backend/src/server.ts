@@ -2,10 +2,12 @@ import "dotenv/config";
 import app from "./app.js";
 import connectDB from "./config/db.ts";
 
-const PORT = process.env.PORT || 3000;
+// No Render, a porta vem de process.env.PORT (Aula 11)
+const PORT = Number(process.env.PORT) || 3000;
 
 await connectDB();
 
-app.listen(PORT, () => {
-  console.log(`Servidor em http://localhost:${PORT}`);
+// 0.0.0.0: aceita ligações de fora do contentor (exigido pelo Render)
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Servidor na porta ${PORT}`);
 });

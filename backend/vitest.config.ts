@@ -13,7 +13,6 @@ export default defineConfig({
       NODE_ENV: "test",
       JWT_SECRET: "segredo-so-para-testes",
       MONGODB_URI: "mongodb://nao-usado-nos-testes",
-      UPLOADS_DIR: "tests/uploads-tmp", // os testes não escrevem em uploads/
     },
   },
 });

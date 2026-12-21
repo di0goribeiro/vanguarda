@@ -26,7 +26,8 @@ function opcoesCookie(): CookieOptions {
   return {
     httpOnly: true, // o JavaScript do browser não consegue ler
     secure: producao, // só por HTTPS em produção
-    sameSite: producao ? "none" : "lax",
+    // "lax": o frontend chama a API pelo mesmo endereço (proxy da Vercel e do Vite), por isso não precisa de "none"
+    sameSite: "lax",
     path: "/",
   };
 }
