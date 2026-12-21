@@ -1,0 +1,165 @@
+/* ---------- Guia: Início e Salas (T36) ---------- */
+
+/* Segundo botão ("Ver percursos"): contorno em vez de cor cheia */
+.botao.secundario {
+  border: 1px solid var(--line2);
+  background: var(--card);
+  color: var(--fg);
+}
+
+.salas-inicio {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* Lista "As salas" do Início: número romano, nome, piso e nº de peças */
+.lista-salas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-salas a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.lista-salas a:hover,
+.peca:hover {
+  border-color: var(--acc);
+}
+
+.lista-salas a:focus-visible,
+.peca:focus-visible,
+.chips-salas .chip:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.numero-sala {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--tag);
+  color: var(--tagfg);
+  font-family: Cinzel, Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sala-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sala-texto .mut {
+  font-size: 13px;
+}
+
+/* ---------- Ecrã Salas ---------- */
+
+.guia-salas {
+  max-width: 1040px;
+}
+
+/* Tira a margem por defeito dos parágrafos (o espaço vem do gap da .pagina) */
+.guia-salas p {
+  margin: 0;
+}
+
+.guia-salas .campo {
+  max-width: 480px;
+}
+
+/* Separadores das salas: numa linha só, deslizam para o lado a 360 px */
+.chips-salas {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+}
+
+/* 44 px de altura para o dedo (RNF08) */
+.chips-salas .chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  min-height: 44px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* pre-line: respeita as mudanças de linha escritas no backoffice */
+.descricao-sala {
+  margin: 0;
+  max-width: 65ch;
+  line-height: 1.6;
+  color: var(--txt2);
+  white-space: pre-line;
+}
+
+/* Cartões das peças: 2 colunas a 360 px, mais colunas em ecrãs largos */
+.pecas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.peca {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+/* A Miniatura das listas fica do tamanho do cartão */
+.peca .miniatura {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 6px;
+}
+
+.peca b {
+  overflow-wrap: anywhere;
+}
+
+.peca .mut {
+  font-size: 13px;
+}
+
+@media (min-width: 1024px) {
+  .pecas {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
