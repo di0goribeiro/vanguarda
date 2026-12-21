@@ -1,13 +1,15 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import Carregando from "../../components/Carregando";
 import Mensagem from "../../components/Mensagem";
 import { useApi } from "../../hooks/useApi";
 import { URL_MUSEU } from "../../api/museu";
+import { URL_SALAS_GUIA } from "../../api/salas";
 import type { Museu } from "../../types/museu";
+import { nomePiso, numeroRomano, textoPecas, type ListaSalas } from "../../types/sala";
 
-// Início do guia: apresentação do museu.
-// Mostra o que o Administrador guardou em "Dados do museu".
-// As salas, a pesquisa e o "Iniciar visita" entram na T36.
+// Início do guia: apresentação do museu, "Iniciar visita" e as salas.
+// Mostra o que o Administrador guardou em "Dados do museu" e as salas publicadas.
 export default function Inicio() {
   const { dados, erro, status, aCarregar, recarregar } = useApi<{ museu: Museu }>(URL_MUSEU);
   const [imagemFalhou, setImagemFalhou] = useState(false); // ficheiro da imagem não existe
@@ -46,6 +48,15 @@ export default function Inicio() {
         )}
         <h1 className="titulo-museu">{nome}</h1>
         <p className="descricao-museu">{descricao}</p>
+        <div className="linha">
+          <Link className="botao" to="/guia/salas">
+            Iniciar visita
+          </Link>
+          <Link className="botao secundario" to="/guia/percursos">
+            Ver percursos
+          </Link>
+        </div>
+        <SalasDoMuseu />
       </section>
 
       {temInformacoes && (
@@ -80,5 +91,38 @@ export default function Inicio() {
         </aside>
       )}
     </div>
+  );
+}
+
+// Lista "As salas": cada sala abre o ecrã Salas já com essa sala escolhida
+function SalasDoMuseu() {
+  const { dados, erro, aCarregar, recarregar } = useApi<ListaSalas>(URL_SALAS_GUIA);
+
+  if (aCarregar) return <Carregando texto="A carregar as salas…" />;
+  if (erro || !dados) return <Mensagem tipo="erro" texto={erro} aoTentarOutraVez={recarregar} />;
+  if (dados.salas.length === 0) return null; // ainda não há salas publicadas
+
+  return (
+    <section className="salas-inicio" aria-labelledby="titulo-salas">
+      <h2 id="titulo-salas">As salas</h2>
+      <ul className="lista-salas">
+        {dados.salas.map((sala, i) => (
+          <li key={sala._id}>
+            <Link to={`/guia/salas?sala=${encodeURIComponent(sala._id)}`}>
+              <span className="numero-sala" aria-hidden="true">
+                {numeroRomano(i + 1)}
+              </span>
+              <span className="sala-texto">
+                <b>{sala.nome}</b>
+                <span className="mut">
+                  {nomePiso(sala.piso)} · {textoPecas(sala.totalPontos ?? 0)}
+                </span>
+              </span>
+              <span aria-hidden="true">›</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

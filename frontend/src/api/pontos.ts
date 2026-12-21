@@ -24,6 +24,26 @@ export function urlListaPontos(filtros: FiltrosPontos): string {
   return `${URL_PONTOS}?${parametros}`;
 }
 
+// Guia: peças publicadas de uma sala ou, com pesquisa, de todas as salas
+export interface FiltrosGuia {
+  sala: string; // id da sala ("" = todas)
+  pesquisa: string; // palavras do título ou da descrição ("" = sem pesquisa)
+  pagina: number;
+}
+
+// 12 por página: dá linhas cheias com 2, 3 ou 4 colunas
+export function urlPontosGuia(filtros: FiltrosGuia): string {
+  const parametros = new URLSearchParams({
+    publicado: "true",
+    page: String(filtros.pagina),
+    limit: "12",
+    sort: "titulo",
+  });
+  if (filtros.sala) parametros.set("sala", filtros.sala);
+  if (filtros.pesquisa) parametros.set("q", filtros.pesquisa);
+  return `${URL_PONTOS}?${parametros}`;
+}
+
 // encodeURIComponent: o id vai no url, assim nunca muda o caminho do pedido
 export const urlPonto = (id: string) => `${URL_PONTOS}/${encodeURIComponent(id)}`;
 

@@ -32,3 +32,30 @@ export function nomePiso(piso: number): string {
   if (piso > 0) return `${piso}.º piso`;
   return `Cave ${piso}`;
 }
+
+// Número da sala no guia em numeração romana: 1 → "I", 4 → "IV", 12 → "XII" 
+export function numeroRomano(numero: number): string {
+  const tabela: [number, string][] = [
+    [50, "L"],
+    [40, "XL"],
+    [10, "X"],
+    [9, "IX"],
+    [5, "V"],
+    [4, "IV"],
+    [1, "I"],
+  ];
+  let resto = numero;
+  let texto = "";
+  for (const [valor, letras] of tabela) {
+    while (resto >= valor) {
+      texto += letras;
+      resto -= valor;
+    }
+  }
+  return texto;
+}
+
+// "1 peça", "3 peças"
+export function textoPecas(total: number): string {
+  return total === 1 ? "1 peça" : `${total} peças`;
+}

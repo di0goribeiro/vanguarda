@@ -19,6 +19,9 @@ export function urlListaSalas(filtros: FiltrosSalas): string {
   if (filtros.estado) parametros.set("publicado", filtros.estado);
   return `${URL_SALAS}?${parametros}`;
 }
+// Guia: todas as salas publicadas (no máximo 50), por piso e nome (a ordem por defeito da API).
+// O "publicado=true" serve para quem tem sessão aberta: no guia vê o mesmo que o visitante.
+export const URL_SALAS_GUIA = `${URL_SALAS}?publicado=true&limit=50`;
 
 // encodeURIComponent: o id vai no url, assim nunca muda o caminho do pedido
 const urlSala = (id: string) => `${URL_SALAS}/${encodeURIComponent(id)}`;
