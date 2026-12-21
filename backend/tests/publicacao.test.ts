@@ -62,6 +62,20 @@ describe("Conteúdos publicados: o visitante só vê o que está publicado", () 
     expect(pontoRascunho.status).toBe(404);
     expect(pontoRascunho.body).toEqual(pontoInexistente.body);
   });
+  
+  it("a página do ponto diz se a sala está publicada (o guia usa-o para esconder rascunhos)", async () => {
+    const salaPublicada = await criarSala("Pública");
+    const salaRascunho = await criarSala("Rascunho", false);
+    const pontoVisivel = await criarPonto("Espada", salaPublicada.id);
+    const pontoEscondido = await criarPonto("Elmo", salaRascunho.id);
+    const cookie = await entrar("gestor");
+
+    const visivel = await request(app).get(`/api/pontos/${pontoVisivel.id}`).set("Cookie", cookie);
+    const escondido = await request(app).get(`/api/pontos/${pontoEscondido.id}`).set("Cookie", cookie);
+
+    expect(visivel.body.ponto.sala).toMatchObject({ nome: "Pública", publicado: true });
+    expect(escondido.body.ponto.sala).toMatchObject({ nome: "Rascunho", publicado: false });
+  });
 
   it("salas: o visitante não vê rascunhos, mesmo com publicado=false", async () => {
     await criarSala("Rascunho", false);

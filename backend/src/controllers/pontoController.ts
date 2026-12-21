@@ -92,7 +92,8 @@ export async function obter(req: Request, res: Response, next: NextFunction): Pr
       }
     }
 
-    await ponto.populate("sala", "nome piso");
+    // "publicado" da sala: o guia esconde rascunhos também a quem tem sessão (equipa)
+    await ponto.populate("sala", "nome piso publicado");
     res.json({ ponto });
   } catch (err) {
     next(err);
