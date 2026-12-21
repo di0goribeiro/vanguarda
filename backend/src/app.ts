@@ -71,7 +71,7 @@ app.get("/uploads/:nome", obterFicheiro);
  */
 
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", cadeia: req.headers["x-forwarded-for"] });
+  res.json({ status: "ok" });
 });
 
 //Tratamento de Erros
