@@ -1,0 +1,54 @@
+/* ---------- Desafios do backoffice (T41) ---------- */
+/* A tabela, os filtros, as etiquetas e a caixa "Remover?" vêm de listas.css */
+
+/* Linha do desafio aberto no formulário */
+.tabela tr.aberta {
+  background: var(--tag);
+}
+
+/* Caixa com as opções da pergunta */
+.desafio-opcoes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.desafio-opcoes legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+/* Uma opção: botão "correta", texto e Retirar */
+.desafio-opcao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.desafio-opcao .ocupa {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Botão redondo maior, mais fácil de acertar */
+.desafio-opcao input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--acc);
+}
+
+/* Telemóvel: botões com 44 px para o dedo (RNF08) */
+@media (max-width: 1023px) {
+  .desafio-opcoes .chip {
+    min-height: 44px;
+  }
+}

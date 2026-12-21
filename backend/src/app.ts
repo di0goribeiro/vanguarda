@@ -15,7 +15,8 @@ import pontoRoutes from "./routes/pontoRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 import percursoRoutes from "./routes/percursoRoutes.js";
 import sessaoRoutes from "./routes/sessaoRoutes.js"; 
-import visitaRoutes from "./routes/visitaRoutes.js"; 
+import visitaRoutes from "./routes/visitaRoutes.js";
+import desafioRoutes from "./routes/desafioRoutes.js";
 import { obter as obterFicheiro } from "./controllers/uploadController.js";
 
 const app = express();
@@ -43,6 +44,7 @@ app.use("/api/pontos", pontoRoutes);
 app.use("/api/percursos", percursoRoutes);
 app.use("/api/sessoes", sessaoRoutes);
 app.use("/api/visitas", visitaRoutes); 
+app.use("/api/desafios", desafioRoutes);
 app.use("/api/uploads", uploadRoutes);
 
 /**

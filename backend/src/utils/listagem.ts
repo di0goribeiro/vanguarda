@@ -39,11 +39,12 @@ interface OpcoesPaginar {
   limit: number;
   sort: string;
   populate?: PopulateOptions;
+  select?: string; // ex.: "+indiceCorreto" (traz um campo que por defeito não vem)
 }
 
 // Faz a consulta de uma página e conta o total de resultados
 export async function paginar<T>(modelo: Model<T>, filtro: QueryFilter<T>, opcoes: OpcoesPaginar) {
-  const { page, limit, sort, populate } = opcoes;
+  const { page, limit, sort, populate, select } = opcoes;
 
   // O _id no fim desempata, para a mesma ordem em todas as páginas
   const consulta = modelo
@@ -52,6 +53,7 @@ export async function paginar<T>(modelo: Model<T>, filtro: QueryFilter<T>, opcoe
     .skip((page - 1) * limit)
     .limit(limit);
   if (populate) consulta.populate(populate);
+  if (select) consulta.select(select);
 
   const [itens, total] = await Promise.all([consulta, modelo.countDocuments(filtro)]);
 

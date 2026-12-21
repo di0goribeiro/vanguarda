@@ -6,7 +6,8 @@ import Ponto from "../models/Ponto.js";
 import type { IPonto } from "../models/Ponto.js";
 import Sala from "../models/Sala.js";
 import Percurso from "../models/Percurso.js";
-import Visita from "../models/Visita.js"; // novo
+import Visita from "../models/Visita.js"; 
+import Desafio from "../models/Desafio.js";
 import config from "../config/config.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
 import { paginar } from "../utils/listagem.js";
@@ -158,7 +159,7 @@ export async function mudarPublicacao(req: Request, res: Response, next: NextFun
   }
 }
 
-// DELETE /api/pontos/:id (Gestor+). Não remove se fizer parte de um percurso.
+// DELETE /api/pontos/:id (Gestor+). Não remove se fizer parte de um percurso ou tiver desafios.
 export async function remover(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const ponto = await encontrarPonto(req, res);
@@ -168,6 +169,14 @@ export async function remover(req: Request, res: Response, next: NextFunction): 
     const emPercurso = await Percurso.exists({ pontos: ponto._id });
     if (emPercurso) {
       res.status(409).json({ erro: "Não é possível remover um ponto que faz parte de um percurso." });
+      return;
+    }
+
+    // Um desafio tem sempre um ponto: primeiro remove-se (ou muda-se) o desafio
+    const temDesafios = await Desafio.exists({ ponto: ponto._id });
+
+    if (temDesafios) {
+      res.status(409).json({ erro: "Não é possível remover um ponto que tem desafios. Remove primeiro os desafios." });
       return;
     }
 
