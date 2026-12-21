@@ -1,8 +1,6 @@
-import { describe, it, expect, afterAll } from "vitest";
+import { describe, it, expect} from "vitest";
 import request from "supertest";
-import { rm } from "node:fs/promises";
 import app from "../src/app.js";
-import config from "../src/config/config.js";
 import Sala from "../src/models/Sala.js";
 import { criarUser, fazerLogin } from "./helpers.js";
 
@@ -15,11 +13,6 @@ async function entrar() {
   await criarUser("utilizador");
   return fazerLogin("utilizador");
 }
-
-// No fim apaga a pasta temporária dos testes
-afterAll(async () => {
-  await rm(config.pastaUploads, { recursive: true, force: true });
-});
 
 describe("Uploads", () => {
   it("sem sessão: 401", async () => {
@@ -61,6 +54,11 @@ describe("Uploads", () => {
     expect(pdf.headers["content-disposition"]).toBe("attachment");
   });
 
+  it("ficheiro que não existe: 404", async () => {
+    const res = await request(app).get("/uploads/nao-existe.png");
+    expect(res.status).toBe(404);
+  });
+  
   it("ficheiro .exe: 400", async () => {
     const cookie = await entrar();
 

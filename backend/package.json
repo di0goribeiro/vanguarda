@@ -19,6 +19,9 @@
   "author": "",
   "license": "ISC",
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
@@ -28,7 +31,7 @@
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.12.2",
+    "mongoose": "^9.13.6",
     "multer": "^2.5.0",
     "qrcode": "^1.5.4",
     "swagger-jsdoc": "^6.3.0",
@@ -52,7 +55,6 @@
     "globals": "^17.14.0",
     "jsqr": "^1.4.0",
     "mongodb-memory-server": "^11.4.0",
-    "nodemon": "^3.1.14",
     "pngjs": "^7.0.0",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
