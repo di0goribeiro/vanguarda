@@ -7,3 +7,11 @@ export const loginLimiter = rateLimit({
   skipSuccessfulRequests: true,
   message: { erro: "Demasiadas tentativas. Tenta daqui a 1 minuto." },
 });
+
+
+// Iniciar visita: 100 por 15 minutos por IP (no museu muitos visitantes partilham o mesmo Wi-Fi)
+export const sessaoLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  message: { erro: "Demasiadas visitas iniciadas. Tenta daqui a 15 minutos." },
+});

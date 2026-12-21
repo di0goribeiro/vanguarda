@@ -7,6 +7,10 @@ declare global {
         id: string;
         perfil: IUser["perfil"];
       };
+      // Sessão de visitante (preenchida pelo requireVisitante)
+      sessao?: {
+        id: string;
+      };
     }
   }
 }

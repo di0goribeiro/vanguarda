@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import config from "../config/config.js";
 import User from "../models/User.js";
 import type { IUser } from "../models/User.js";
+import { sessaoDoCookie } from "./visitante.js";
 
 // O que guardamos dentro do token
 export interface TokenPayload {
@@ -34,6 +35,11 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   const token: unknown = req.cookies?.[config.cookieNome];
 
   if (typeof token !== "string") {
+    // Sem conta, mas com visita iniciada: sabemos quem é, só não tem permissão (RF07)
+    if (await sessaoDoCookie(req)) {
+      res.status(403).json({ erro: "A sessão de visitante não dá acesso ao backoffice." });
+      return;
+    }
     res.status(401).json({ erro: "Sessão em falta. Faz login." });
     return;
   }
