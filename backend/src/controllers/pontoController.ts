@@ -6,6 +6,7 @@ import Ponto from "../models/Ponto.js";
 import type { IPonto } from "../models/Ponto.js";
 import Sala from "../models/Sala.js";
 import Percurso from "../models/Percurso.js";
+import Visita from "../models/Visita.js"; // novo
 import config from "../config/config.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
 import { paginar } from "../utils/listagem.js";
@@ -171,6 +172,8 @@ export async function remover(req: Request, res: Response, next: NextFunction): 
     }
 
     await ponto.deleteOne();
+    // As visitas a este ponto deixam de fazer sentido
+    await Visita.deleteMany({ ponto: ponto._id });
     res.status(204).end();
   } catch (err) {
     next(err);
