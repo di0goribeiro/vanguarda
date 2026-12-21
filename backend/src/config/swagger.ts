@@ -11,8 +11,14 @@ const specs = swaggerJsdoc({
           in: "cookie",
           name: "token",
         },
+        // Sessão de visitante (POST /api/sessoes)
+        visitaAuth: {
+          type: "apiKey",
+          in: "cookie",
+          name: "visita",
+        },
       },
-      // Parâmetros comuns das listagens 
+      // Parâmetros comuns das listagens
       parameters: {
         page: {
           in: "query",
@@ -36,7 +42,8 @@ const specs = swaggerJsdoc({
           in: "query",
           name: "publicado",
           schema: { type: "string", enum: ["true", "false"] },
-          description: "Estado (só com sessão; o visitante vê sempre só os publicados)",
+          description:
+            "Estado (só com sessão; o visitante vê sempre só os publicados)",
         },
       },
     },

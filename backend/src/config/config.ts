@@ -15,6 +15,9 @@ const config = {
   sessaoSegundos: 2 * 60 * 60, // 2 horas
   saltRounds: 10,
   cookieNome: "token",
+  // Sessão de visitante (sem conta): cookie próprio, válido 12 horas
+  cookieVisitante: "visita",
+  sessaoVisitanteSegundos: 12 * 60 * 60,
   maxUploadMB: 5,
   // Quantos proxies estão à frente da API. No PC = 0; no Render com a Vercel à frente, ver o guia de deploy.
   trustProxy: Number.parseInt(process.env.TRUST_PROXY ?? "0", 10) || 0,

@@ -20,8 +20,8 @@ function eDuplicado(err: unknown): err is ErroDuplicado {
   return typeof err === "object" && err !== null && (err as ErroDuplicado).code === 11000;
 }
 
-// Opções do cookie da sessão
-function opcoesCookie(): CookieOptions {
+// Opções dos cookies de sessão (também usadas no cookie do visitante)
+export function opcoesCookie(): CookieOptions {
   const producao = process.env.NODE_ENV === "production";
   return {
     httpOnly: true, // o JavaScript do browser não consegue ler
