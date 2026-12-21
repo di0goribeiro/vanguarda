@@ -140,7 +140,7 @@ const router = Router();
  *     summary: Ver um ponto (rascunho dá 404 ao visitante). Traz o layoutPublicado, nunca o layoutRascunho.
  *     tags: [Pontos]
  *     responses:
- *       200: { description: Ponto }
+ *       200: { description: "Ponto, com a sala (nome, piso e publicado)" }
  *       404: { description: Ponto não encontrado }
  *   put:
  *     summary: Editar ponto (Utilizador só edita rascunhos)

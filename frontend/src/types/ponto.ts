@@ -40,6 +40,12 @@ export interface Layout {
   seccoes: { tipo: TipoSeccao; visivel: boolean }[];
 }
 
+// Layout de um ponto novo, igual ao da API (layoutPorDefeito em models/Ponto.ts):
+// imagem em destaque e todas as secções visíveis
+export function layoutPorDefeito(): Layout {
+  return { modelo: "destaque", seccoes: SECCOES.map((tipo) => ({ tipo, visivel: true })) };
+}
+
 // Resposta de GET, PUT /api/pontos/:id/layout e POST .../layout/publicar
 export interface RespostaLayout {
   layoutRascunho: Layout;
@@ -65,7 +71,7 @@ export interface Ponto {
   titulo: string;
   descricao: string;
   categoria: Categoria;
-  sala: { _id: string; nome: string; piso: number } | null;
+  sala: { _id: string; nome: string; piso: number; publicado?: boolean } | null; // publicado: só no GET /api/pontos/:id
   imagem?: {
     url?: string;
     creditos?: string;

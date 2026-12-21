@@ -12,6 +12,7 @@ import Perfil from "../pages/backoffice/Perfil";
 import DadosMuseu from "../pages/backoffice/DadosMuseu";
 import Inicio from "../pages/guia/Inicio";
 import SalasGuia from "../pages/guia/Salas";
+import PontoGuia from "../pages/guia/Ponto";
 import Salas from "../pages/backoffice/Salas";
 import Pontos from "../pages/backoffice/Pontos";
 import EditarPonto from "../pages/backoffice/EditarPonto";
@@ -36,7 +37,7 @@ export default function AppRoutes() {
       <Route path="/guia" element={<GuiaLayout />}>
         <Route index element={<Inicio />} />
         <Route path="salas" element={<SalasGuia />} />
-        <Route path="pontos/:id" element={<EmConstrucao titulo="Ponto de interesse" />} />
+        <Route path="pontos/:id" element={<PontoGuia />} />
         <Route path="percursos" element={<EmConstrucao titulo="Percursos" />} />
         <Route path="percursos/:id" element={<EmConstrucao titulo="Percurso" />} />
         <Route path="loja" element={<EmConstrucao titulo="Loja" />} />

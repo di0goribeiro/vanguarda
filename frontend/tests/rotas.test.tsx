@@ -102,7 +102,8 @@ describe("Guia do visitante", () => {
   it("abre sem sessão na página do ponto (endereço do QR Code)", () => {
     abrir("/guia/pontos/123", semSessao);
 
-    expect(screen.getByRole("heading", { name: "Ponto de interesse" })).toBeInTheDocument();
+     // Não pede login: a página do ponto (T37) começa a carregar dentro do guia
+    expect(screen.getByRole("status")).toHaveTextContent("A carregar…");
     expect(screen.getByRole("navigation", { name: "Navegação principal" })).toBeInTheDocument();
   });
 

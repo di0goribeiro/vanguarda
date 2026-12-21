@@ -1,4 +1,4 @@
-/* ---------- Guia: Início e Salas (T36) ---------- */
+/* ---------- Guia: Início e Salas (T36) e página do ponto (T37) ---------- */
 
 /* Segundo botão ("Ver percursos"): contorno em vez de cor cheia */
 .botao.secundario {
@@ -162,4 +162,17 @@
   .pecas {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   }
+}
+
+
+/* ---------- Página do ponto (T37) ---------- */
+/* O conteúdo vem de ponto-pagina.css (o mesmo da pré-visualização do layout) */
+
+.guia-ponto {
+  max-width: 1040px;
+}
+
+/* "Ver as salas" do "Peça não encontrada": do tamanho do texto, não da linha toda */
+.guia-ponto > .botao {
+  align-self: flex-start;
 }
