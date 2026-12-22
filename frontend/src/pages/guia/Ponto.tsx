@@ -1,6 +1,7 @@
 import { Link, useParams, useSearchParams } from "react-router";
 import Carregando from "../../components/Carregando";
 import Mensagem from "../../components/Mensagem";
+import AcoesPonto from "../../components/AcoesPonto";
 import PaginaPonto from "../../components/PaginaPonto";
 import { useApi } from "../../hooks/useApi";
 import { urlPonto } from "../../api/pontos";
@@ -13,8 +14,7 @@ import { linkPontoNoPercurso, pontosDoGuia, type Percurso } from "../../types/pe
 // Usa o mesmo PaginaPonto da pré-visualização do backoffice, mas sempre com o layout PUBLICADO.
 export default function Ponto() {
   const { id = "" } = useParams();
-// Aberta a partir de um percurso (?percurso=<id>), mostra "2 de 3" e Anterior/Seguinte 
-  const [parametros] = useSearchParams();
+  const [parametros] = useSearchParams(); // Aberta a partir de um percurso (?percurso=<id>), mostra "2 de 3" e Anterior/Seguinte 
   const idPercurso = parametros.get("percurso");
   const { dados, erro, status, aCarregar, recarregar } = useApi<{ ponto: DadosPonto }>(urlPonto(id));
 
@@ -54,7 +54,11 @@ export default function Ponto() {
         </Link>
       )}
       {/* Só o layout publicado. Se faltar, usa o mesmo de defeito que a API. */}
-      <PaginaPonto ponto={ponto} layout={ponto.layoutPublicado ?? layoutPorDefeito()} />
+      <PaginaPonto
+        ponto={ponto}
+        layout={ponto.layoutPublicado ?? layoutPorDefeito()}
+        acoes={<AcoesPonto key={ponto._id} idPonto={ponto._id} idPercurso={idPercurso} />}
+      />
       {idPercurso && <NoPercurso key={idPercurso} idPercurso={idPercurso} idPonto={ponto._id} />}
     </section>
   );

@@ -110,7 +110,7 @@ describe("Guia: Início (T36)", () => {
     apiDoGuia();
     abrir("/guia");
 
-    expect(await screen.findByRole("link", { name: "Iniciar visita" })).toHaveAttribute("href", "/guia/salas");
+    expect(await screen.findByRole("button", { name: "Iniciar visita" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver percursos" })).toHaveAttribute("href", "/guia/percursos");
   });
 

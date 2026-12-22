@@ -56,7 +56,7 @@ const router = Router();
  *             example:
  *               desafios:
  *                 - _id: 665f1c2a9b1e8a0012345701
- *                   ponto: { _id: 665f1c2a9b1e8a0012345601, titulo: Espada longa }
+ *                   ponto: { _id: 665f1c2a9b1e8a0012345601, titulo: Espada longa, sala: 665f1c2a9b1e8a0012345600 }
  *                   pergunta: Em que período a espada longa foi mais usada?
  *                   opcoes: ["Séculos X a XII", "Séculos XIV a XVI", "Século XVIII", "Século XIX"]
  *                   pontuacao: 10

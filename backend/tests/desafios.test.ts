@@ -57,6 +57,7 @@ describe("API dos desafios: o que o visitante vê", () => {
     expect(res.body.desafios[0].pergunta).toBe("Em que período a espada longa foi mais usada?");
     expect(res.body.desafios[0].opcoes).toHaveLength(4);
     expect(res.body.desafios[0].ponto.titulo).toBe("Espada longa");
+    expect(res.body.desafios[0].ponto.sala).toBe(espada.sala.toString()); // para o "Desafio da sala" no guia
     // A resposta correta não vai na resposta (nem com outro nome)
     expect(JSON.stringify(res.body)).not.toContain("indiceCorreto");
   });

@@ -95,7 +95,11 @@ router.post("/", validate(visitaSchema), marcar);
  *               visitas:
  *                 - _id: 6763c0f1a2b3c4d5e6f70a01
  *                   sessao: 6763c0f1a2b3c4d5e6f70812
- *                   ponto: 6763c0f1a2b3c4d5e6f70901
+ *                   ponto:
+ *                     _id: 6763c0f1a2b3c4d5e6f70901
+ *                     titulo: Espada longa
+ *                     publicado: true
+ *                     sala: { _id: 6763c0f1a2b3c4d5e6f70701, nome: Idade Média }
  *                   data: 2026-12-21T10:15:00.000Z
  *               total: 1
  *       401:

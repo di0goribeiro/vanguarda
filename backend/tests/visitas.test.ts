@@ -185,8 +185,11 @@ describe("Pontos vistos (GET /api/visitas)", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.total).toBe(2);
-    const pontos = res.body.visitas.map((v: { ponto: string }) => v.ponto);
+    const pontos = res.body.visitas.map((v: { ponto: { _id: string } }) => v.ponto._id);
     expect(pontos.sort()).toEqual([espada.id, elmo.id].sort());
+    // Título e sala do ponto, para o resumo da visita
+    expect(res.body.visitas[0].ponto.titulo).toBeTruthy();
+    expect(res.body.visitas[0].ponto.sala.nome).toBeTruthy();
   });
 
   it("sem visita iniciada: 401", async () => {

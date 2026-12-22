@@ -39,10 +39,13 @@ export async function marcar(req: Request, res: Response, next: NextFunction): P
   }
 }
 
-// GET /api/visitas (visitante): pontos vistos nesta visita, do mais recente para o mais antigo
+// GET /api/visitas (visitante): pontos vistos nesta visita, do mais recente para o mais antigo.
+// O ponto vem com o título e a sala, para o resumo da visita.
 export async function listar(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const visitas = await Visita.find({ sessao: req.sessao?.id }).sort("-data");
+    const visitas = await Visita.find({ sessao: req.sessao?.id })
+      .sort("-data")
+      .populate({ path: "ponto", select: "titulo publicado sala", populate: { path: "sala", select: "nome" } });
     res.json({ visitas, total: visitas.length });
   } catch (err) {
     next(err);

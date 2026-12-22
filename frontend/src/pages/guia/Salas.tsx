@@ -5,10 +5,14 @@ import Mensagem from "../../components/Mensagem";
 import Miniatura from "../../components/Miniatura";
 import Paginacao from "../../components/Paginacao";
 import { useApi } from "../../hooks/useApi";
+import { useSessao } from "../../hooks/useSessao";
 import { URL_SALAS_GUIA } from "../../api/salas";
 import { urlPontosGuia } from "../../api/pontos";
-import { nomePiso, numeroRomano, textoPecas, type ListaSalas } from "../../types/sala";
+import { URL_DESAFIOS_GUIA } from "../../api/desafios";
+import { nomePiso, numeroRomano, textoPecas, type ListaSalas, type Sala } from "../../types/sala";
 import { NOMES_CATEGORIAS, type ListaPontos } from "../../types/ponto";
+import type { ListaDesafios } from "../../types/desafio";
+import { foiVisto, respostaAo, vistasNaSala } from "../../types/visita";
 
 // Salas do guia 
 // Separadores com as salas publicadas, dados da sala aberta e as suas peças.
@@ -16,6 +20,7 @@ import { NOMES_CATEGORIAS, type ListaPontos } from "../../types/ponto";
 // A pesquisa procura em todas as salas.
 export default function Salas() {
   const { dados, erro, aCarregar, recarregar } = useApi<ListaSalas>(URL_SALAS_GUIA);
+  const { dados: visita } = useSessao();
   const [parametros] = useSearchParams();
   const [pesquisa, setPesquisa] = useState(""); // o que está escrito na caixa
   const [termo, setTermo] = useState(""); // o que foi pesquisado
@@ -99,10 +104,12 @@ export default function Salas() {
             <h1>{sala.nome}</h1>
             <span className="mut">
               Sala {numeroRomano(indice + 1)} · {nomePiso(sala.piso)}
+              {visita && ` · vistas ${vistasNaSala(visita, sala)} de ${sala.totalPontos ?? 0}`}
             </span>
           </div>
           <p className="descricao-sala">{sala.descricao}</p>
           <PecasGuia key={sala._id} sala={sala._id} pesquisa="" />
+          <DesafioDaSala sala={sala} />
         </>
       ) : (
         <>
@@ -110,6 +117,31 @@ export default function Salas() {
           <Mensagem tipo="aviso" texto="Esta sala não existe ou já não está disponível. Escolhe outra sala." />
         </>
       )}
+    </section>
+  );
+}
+
+// Caixa "Desafio da sala": as perguntas das peças desta sala. Sem desafios não aparece.
+function DesafioDaSala({ sala }: { sala: Sala }) {
+  const { dados } = useApi<ListaDesafios>(URL_DESAFIOS_GUIA);
+  const { dados: visita } = useSessao();
+  const desafios = dados?.desafios.filter((desafio) => desafio.ponto?.sala === sala._id) ?? [];
+  if (desafios.length === 0) return null;
+
+  const respondidos = desafios.filter((desafio) => respostaAo(visita, desafio._id)).length;
+  const acabou = respondidos === desafios.length;
+
+  return (
+    <section className="cartao desafio-sala" aria-labelledby="titulo-desafio-sala">
+      <h2 id="titulo-desafio-sala">Desafio da sala</h2>
+      <p className="mut">
+        {acabou
+          ? "Já respondeste a todas as perguntas desta sala."
+          : `Responde a ${desafios.length === 1 ? "1 pergunta" : `${desafios.length} perguntas`} sobre ${sala.nome}.`}
+      </p>
+      <Link className="botao" to={`/guia/desafios?sala=${encodeURIComponent(sala._id)}`}>
+        {acabou ? "Ver resultados" : "Responder"}
+      </Link>
     </section>
   );
 }
@@ -123,6 +155,7 @@ interface PropsPecas {
 function PecasGuia({ sala, pesquisa }: PropsPecas) {
   const [pagina, setPagina] = useState(1);
   const { dados, erro, aCarregar, recarregar } = useApi<ListaPontos>(urlPontosGuia({ sala, pesquisa, pagina }));
+  const { dados: visita } = useSessao();
 
   if (aCarregar) return <Carregando texto="A carregar as peças…" />;
   if (erro || !dados) return <Mensagem tipo="erro" texto={erro} aoTentarOutraVez={recarregar} />;
@@ -154,6 +187,7 @@ function PecasGuia({ sala, pesquisa }: PropsPecas) {
                 {/* Na pesquisa diz em que sala está */}
                 {pesquisa && ponto.sala && ` · ${ponto.sala.nome}`}
               </span>
+              {foiVisto(visita, ponto._id) && <span className="etiqueta ok">Visto</span>}
             </Link>
           </li>
         ))}

@@ -18,7 +18,7 @@ const ELMO = "Para que servia a viseira do elmo?";
 const DESAFIOS: Desafio[] = [
   {
     _id: "d1",
-    ponto: { _id: "p1", titulo: "Espada longa" },
+    ponto: { _id: "p1", titulo: "Espada longa", sala: "s1" },
     pergunta: ESPADA,
     opcoes: ["Séculos X a XII", "Séculos XIV a XVI", "Século XVIII", "Século XIX"],
     indiceCorreto: 1,
@@ -27,7 +27,7 @@ const DESAFIOS: Desafio[] = [
   },
   {
     _id: "d2",
-    ponto: { _id: "p2", titulo: "Elmo de cavaleiro" },
+    ponto: { _id: "p2", titulo: "Elmo de cavaleiro", sala: "s1" },
     pergunta: ELMO,
     opcoes: ["Proteger os olhos", "Ouvir melhor"],
     indiceCorreto: 0,

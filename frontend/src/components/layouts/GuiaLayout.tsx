@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import BotaoTema from "../BotaoTema";
+import { SessaoProvider } from "../../contexts/SessaoProvider";
 
 // Layout do guia do visitante.
 // Telemóvel: separadores no topo. PC (>= 1024 px): menu lateral à esquerda.
@@ -17,8 +18,20 @@ export default function GuiaLayout() {
           </Link>
           <div className="topo-acoes">
             <BotaoTema />
-            <Link className="botao-icone" to="/guia/carrinho" aria-label="Carrinho">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <Link
+              className="botao-icone"
+              to="/guia/carrinho"
+              aria-label="Carrinho"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
                 <path d="M5 8h14l-1 12H6z" />
                 <path d="M9 8V6a3 3 0 0 1 6 0v2" />
               </svg>
@@ -30,7 +43,16 @@ export default function GuiaLayout() {
               aria-expanded={menuAberto}
               onClick={() => setMenuAberto(!menuAberto)}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
                 <path d="M4 7h16M4 12h16M4 17h16" />
               </svg>
             </button>
@@ -39,7 +61,9 @@ export default function GuiaLayout() {
 
         {/* "end" no Início: só fica ativo em /guia e não nas outras páginas */}
         <nav className="separadores" aria-label="Navegação principal">
-          <NavLink to="/guia" end>Início</NavLink>
+          <NavLink to="/guia" end>
+            Início
+          </NavLink>
           <NavLink to="/guia/salas">Salas</NavLink>
           <NavLink to="/guia/percursos">Percursos</NavLink>
           <NavLink to="/guia/loja">Loja</NavLink>
@@ -58,7 +82,10 @@ export default function GuiaLayout() {
       </aside>
 
       <main className="conteudo">
-        <Outlet />
+        {/* A visita só existe no guia: o backoffice não a pede à API */}
+        <SessaoProvider>
+          <Outlet />
+        </SessaoProvider>
       </main>
     </div>
   );

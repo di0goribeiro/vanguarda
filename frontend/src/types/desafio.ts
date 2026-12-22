@@ -18,7 +18,7 @@ export interface DadosDesafio {
 // Desafio como a API o devolve (o ponto vem com o título)
 export interface Desafio {
   _id: string;
-  ponto: { _id: string; titulo: string } | null;
+  ponto: { _id: string; titulo: string; sala: string } | null; // sala: id
   pergunta: string;
   opcoes: string[];
   indiceCorreto?: number; // só vem para a equipa (com sessão); o visitante nunca o recebe

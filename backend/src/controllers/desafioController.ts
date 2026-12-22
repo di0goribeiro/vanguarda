@@ -10,8 +10,8 @@ import { responderErroMongoose } from "../utils/errosMongoose.js";
 import { paginar, escaparRegex } from "../utils/listagem.js";
 import type { ListarDesafiosQuery } from "../validators/desafioSchemas.js";
 
-// O ponto vem com o título (para a tabela do backoffice e para o guia)
-const COM_PONTO = { path: "ponto", select: "titulo" };
+// O ponto vem com o título e o id da sala (para a tabela do backoffice e para o guia)
+const COM_PONTO = { path: "ponto", select: "titulo sala" };
 
 // A equipa (com sessão) vê a opção correta para a poder editar.
 // O visitante nunca a recebe: o campo tem select:false no modelo.
