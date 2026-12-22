@@ -150,7 +150,8 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Loja: gestão de produtos (API e backoffice)
 - [x] Guia: loja (pesquisa, filtros e página do produto)
 - [x] Guia: carrinho (quantidades, remover e total)
-- [ ] Checkout e encomendas
+- [x] Checkout (a API confirma preços e stock e cria a encomenda pendente)
+- [ ] Pagamento simulado e gestão de encomendas
 - [ ] Chat e dashboards
 - [ ] Testes, relatório e entrega
 
