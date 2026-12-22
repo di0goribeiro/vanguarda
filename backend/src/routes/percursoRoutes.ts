@@ -104,7 +104,7 @@ const router = Router();
  *       403: { description: Utilizador a editar um percurso publicado }
  *       404: { description: Percurso não encontrado }
  *   delete:
- *     summary: Remover percurso (Gestor+)
+ *     summary: Remover percurso (Gestor+). Já concluído por visitantes dá 409.
  *     tags: [Percursos]
  *     security:
  *       - cookieAuth: []
@@ -113,6 +113,7 @@ const router = Router();
  *       401: { description: Sem sessão }
  *       403: { description: Sem permissão (Utilizador) }
  *       404: { description: Percurso não encontrado }
+ *       409: { description: "O percurso já foi concluído por visitantes (despublicar em vez de remover)" }
  *
  * /api/percursos/{id}/publicacao:
  *   patch:

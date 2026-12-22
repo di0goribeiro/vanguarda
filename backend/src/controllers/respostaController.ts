@@ -1,11 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import Resposta from "../models/Resposta.js";
 import Desafio from "../models/Desafio.js";
-
-// Erro de chave duplicada do MongoDB (índice único)
-function eDuplicado(err: unknown) {
-  return typeof err === "object" && err !== null && "code" in err && err.code === 11000;
-}
+import { atribuirDistincoes } from "../services/percursoService.js";
+import { eDuplicado } from "../utils/errosMongoose.js";
 
 // Só o que precisamos do ponto depois do populate
 interface PontoDoDesafio {
@@ -60,6 +57,8 @@ export async function responder(req: Request, res: Response, next: NextFunction)
         // Só depois de responder (a resposta já não pode mudar) é que o guia mostra qual era a correta
         opcaoCorreta: desafio.indiceCorreto,
         pontuacao: await pontuacaoDaSessao(sessao),
+        // Esta resposta pode ter completado um percurso
+        distincoes: await atribuirDistincoes(sessao, desafio.ponto._id.toString()),
       });
     } catch (err) {
       // O índice único (sessao, desafio) recusou: já tinha respondido. Não soma pontos.
@@ -70,6 +69,7 @@ export async function responder(req: Request, res: Response, next: NextFunction)
         resposta: anterior,
         opcaoCorreta: desafio.indiceCorreto,
         pontuacao: await pontuacaoDaSessao(sessao),
+        distincoes: await atribuirDistincoes(sessao, desafio.ponto._id.toString()),
       });
     }
   } catch (err) {

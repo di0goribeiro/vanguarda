@@ -19,6 +19,7 @@ router.use(requireVisitante);
  *       Só desafios publicados de pontos publicados em salas publicadas.
  *       Há um índice único (sessao, desafio): só a 1.ª resposta conta; responder outra vez dá 409
  *       com a resposta anterior e não soma pontos.
+ *       Se a resposta completar um percurso, "distincoes" traz a distinção acabada de ganhar (senão vem vazio).
  *     tags: [Visita]
  *     security:
  *       - visitaAuth: []
@@ -49,6 +50,11 @@ router.use(requireVisitante);
  *                 data: 2026-12-21T10:20:00.000Z
  *               opcaoCorreta: 1
  *               pontuacao: 30
+ *               distincoes:
+ *                 - _id: 6763c0f1a2b3c4d5e6f70e01
+ *                   sessao: 6763c0f1a2b3c4d5e6f70812
+ *                   percurso: { _id: 6763c0f1a2b3c4d5e6f70b01, nome: Cavaleiros medievais }
+ *                   data: 2026-12-22T10:30:00.000Z
  *       400:
  *         description: Desafio ou opção inválidos
  *         content:
@@ -84,6 +90,7 @@ router.use(requireVisitante);
  *                 data: 2026-12-21T10:20:00.000Z
  *               opcaoCorreta: 1
  *               pontuacao: 30
+ *               distincoes: []
  *   get:
  *     summary: Desafios respondidos nesta visita e pontuação acumulada
  *     tags: [Visita]
