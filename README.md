@@ -71,8 +71,8 @@ vanguarda/
 │   ├── src/
 │   │   ├── api/          pedidos ao backend
 │   │   ├── components/   componentes reutilizáveis e layouts
-│   │   ├── contexts/     sessão, visita e tema
-│   │   ├── hooks/        useApi, useEnvio, useAuth, useSessao, useTema
+│   │   ├── contexts/     sessão, visita, carrinho e tema
+│   │   ├── hooks/        useApi, useEnvio, useAuth, useSessao, useCarrinho, useTema
 │   │   ├── pages/        ecrãs do guia e do backoffice
 │   │   ├── routes/       rotas e rotas protegidas
 │   │   ├── styles/       CSS
@@ -149,7 +149,8 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Backoffice: consultar as respostas de satisfação (pesquisa e filtros)
 - [x] Loja: gestão de produtos (API e backoffice)
 - [x] Guia: loja (pesquisa, filtros e página do produto)
-- [ ] Carrinho e encomendas
+- [x] Guia: carrinho (quantidades, remover e total)
+- [ ] Checkout e encomendas
 - [ ] Chat e dashboards
 - [ ] Testes, relatório e entrega
 

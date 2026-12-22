@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
+import BotaoAdicionar from "../../components/BotaoAdicionar";
 import Carregando from "../../components/Carregando";
 import Mensagem from "../../components/Mensagem";
 import { useApi } from "../../hooks/useApi";
@@ -64,6 +65,7 @@ export default function Produto() {
           <h1>{produto.nome}</h1>
           <p className="preco-produto">{textoPreco(produto.preco)}</p>
           <p className="descricao-produto">{produto.descricao}</p>
+            <BotaoAdicionar produto={produto} texto="Adicionar ao carrinho" />
           <p className="mut">Levantamento na receção do museu.</p>
         </div>
       </article>

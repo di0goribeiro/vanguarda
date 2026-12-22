@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import BotaoAdicionar from "../../components/BotaoAdicionar";
 import Carregando from "../../components/Carregando";
 import Mensagem from "../../components/Mensagem";
 import Miniatura from "../../components/Miniatura";
@@ -114,7 +115,7 @@ export default function Loja() {
           {/* Os cartões usam o estilo das peças das salas (guia.css) */}
           <ul className="pecas">
             {dados.produtos.map((produto) => (
-              <li key={produto._id}>
+              <li key={produto._id} className="produto-cartao">
                 <Link className="peca" to={`/guia/loja/${encodeURIComponent(produto._id)}`}>
                   {/* alt vazio: o nome está logo a seguir */}
                   <Miniatura url={produto.imagem?.url} />
@@ -125,6 +126,8 @@ export default function Loja() {
                   )}
                   <span className="preco-produto">{textoPreco(produto.preco)}</span>
                 </Link>
+                {/* Fora do link: um botão não pode estar dentro de um <a> */}
+                <BotaoAdicionar produto={produto} texto="+" />
               </li>
             ))}
           </ul>
