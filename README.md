@@ -145,8 +145,8 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Guia: início, salas, página do ponto e percursos
 - [x] Deploy (Render e Vercel)
 - [x] Desafios, respostas e distinções (API e backoffice)
-- [x] Guia: progresso da visita, desafios, distinções e resumo
-- [ ] Satisfação
+- [x] Guia: avaliação da visita (satisfação)
+- [ ] Satisfação: consultar as respostas no backoffice
 - [ ] Loja e encomendas
 - [ ] Chat e dashboards
 - [ ] Testes, relatório e entrega

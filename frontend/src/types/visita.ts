@@ -43,6 +43,19 @@ export interface Distincao {
   percurso: { _id: string; nome: string } | null;
 }
 
+// O que o visitante preenche no formulário de satisfação
+export interface DadosSatisfacao {
+  global: number; // 1 a 5
+  clareza: number; // 1 a 5
+  comentario: string; // "" = sem comentário
+}
+
+// Avaliação já enviada (GET /api/satisfacao/minha)
+export interface Satisfacao extends DadosSatisfacao {
+  _id: string;
+  data: string;
+}
+
 // Tudo o que o guia precisa de saber da visita
 export interface DadosVisita {
   visitas: Visita[];
@@ -50,6 +63,7 @@ export interface DadosVisita {
   pontuacao: number;
   progresso: Progresso[];
   distincoes: Distincao[];
+  satisfacao: Satisfacao | null; // null = ainda não avaliou a visita
 }
 
 // Este ponto já foi marcado como visto? (sem visita iniciada: não)

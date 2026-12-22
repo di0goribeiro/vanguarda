@@ -1,0 +1,97 @@
+/* ---------- Avaliar a visita (T45) ---------- */
+
+.guia-satisfacao {
+  max-width: 700px;
+}
+
+.guia-satisfacao .formulario {
+  gap: 20px;
+}
+
+/* Telemóvel: botão na largura toda, como na mockup */
+.guia-satisfacao .formulario .botao {
+  align-self: stretch;
+}
+
+.guia-satisfacao .botao:disabled {
+  cursor: not-allowed;
+}
+
+/* Escala de 1 a 5 */
+.escala {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.escala legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.escala-valores {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* position: o radio escondido fica preso ao seu número */
+.escala-valor {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  border: 1px solid var(--line2);
+  border-radius: 24px;
+  background: var(--card);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.escala-valor.escolhido {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--accfg);
+  font-weight: 600;
+}
+
+.escala-valor:has(input:focus-visible) {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.escala-extremos {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.satisfacao-comentario {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+  .guia-satisfacao .formulario {
+    padding: 28px;
+  }
+
+  .escala-valores {
+    grid-template-columns: repeat(5, 56px);
+  }
+
+  .escala-extremos {
+    width: 312px; /* 5 números de 56 px e 4 espaços de 8 px */
+  }
+
+  .guia-satisfacao .formulario .botao {
+    align-self: flex-start;
+  }
+}
