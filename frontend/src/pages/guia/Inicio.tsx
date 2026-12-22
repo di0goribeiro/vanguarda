@@ -117,13 +117,13 @@ function SalasDoMuseu() {
               <span className="sala-texto">
                 <b>{sala.nome}</b>
                 <span className="mut">
-                  {nomePiso(sala.piso)} · {textoPecas(sala.totalPontos ?? 0)}
+                  {nomePiso(sala.piso)} · {textoPecas(sala.pontosPublicados ?? 0)}
                 </span>
               </span>
               {/* Com a visita iniciada: peças vistas / total */}
               {visita && (
                 <span className="etiqueta">
-                  {vistasNaSala(visita, sala)}/{sala.totalPontos ?? 0}
+                  {vistasNaSala(visita, sala)}/{sala.pontosPublicados ?? 0}
                   <span className="so-leitor"> peças vistas</span>
                 </span>
               )}

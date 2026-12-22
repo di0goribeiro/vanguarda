@@ -15,7 +15,8 @@ export interface DadosSala {
 export interface Sala extends DadosSala {
   _id: string;
   publicado: boolean;
-  totalPontos?: number; // só vem na listagem
+  totalPontos?: number; // só vem na listagem (com sessão conta também os rascunhos)
+  pontosPublicados?: number; // só vem na listagem (é o que o guia mostra)
 }
 
 // Resposta de GET /api/salas

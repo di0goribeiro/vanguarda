@@ -44,8 +44,12 @@ export default function Desafios() {
     );
   }
 
-  const todos = desafios.dados.desafios;
   const salas = listaSalas.dados.salas;
+  
+  // Com sessão (equipa) a API manda também os desafios de peças ou salas em rascunho: o guia esconde-os
+  const todos = desafios.dados.desafios.filter(
+    (desafio) => desafio.ponto?.publicado && salas.some((sala) => sala._id === desafio.ponto?.sala),
+  );
 
   const escolhidos = todos.filter(
     (desafio) => (!idPonto || desafio.ponto?._id === idPonto) && (!idSala || desafio.ponto?.sala === idSala),

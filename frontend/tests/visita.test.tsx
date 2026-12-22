@@ -5,7 +5,7 @@ import { AuthContext } from "../src/contexts/AuthContext";
 import AppRoutes from "../src/routes/AppRoutes";
 import { sessaoFalsa } from "./sessaoFalsa";
 
-const SALA = { _id: "s1", nome: "Idade Média", descricao: "Espadas e bestas.", piso: 0, publicado: true, totalPontos: 2 };
+const SALA = { _id: "s1", nome: "Idade Média", descricao: "Espadas e bestas.", piso: 0, publicado: true, totalPontos: 3, pontosPublicados: 2 };
 
 const PONTOS = [
   { _id: "p1", titulo: "Espada longa", descricao: "Espada de duas mãos.", categoria: "armas-brancas", sala: SALA, publicado: true },
@@ -33,6 +33,7 @@ interface Opcoes {
   falhaMarcar?: number; // POST /api/visitas responde com este erro
   avaliacao?: Avaliacao; // a visita já foi avaliada
   semLigacao?: boolean; // POST /api/satisfacao falha sem resposta
+  desafioEscondido?: boolean; // com sessão da equipa, a API manda também um desafio de uma peça em rascunho
   erroSessao?: boolean; // GET /api/sessoes/atual responde 500
 }
 
@@ -126,8 +127,12 @@ function apiFalsa(opcoes: Opcoes = {}) {
         opcoes: d.opcoes,
         pontuacao: d.pontuacao,
         publicado: true,
-        ponto: { _id: d.ponto, titulo: titulo(d.ponto), sala: "s1" },
+        ponto: { _id: d.ponto, titulo: titulo(d.ponto), sala: "s1", publicado: true },
       }));
+      if (opcoes.desafioEscondido) {
+        const peca = { _id: "p3", titulo: "Montante", sala: "s1", publicado: false };
+        desafios.push({ ...desafios[0], _id: "d3", pergunta: "Quanto pesa o montante?", ponto: peca });
+      }
       return json(200, { desafios, ...paginas });
     }
     if (pathname === "/api/museu") return json(200, { museu: { nome: "Vanguarda", descricao: "Armas antigas." } });
@@ -338,6 +343,15 @@ describe("Guia: responder a desafios (RF22)", () => {
     expect(await titulo1("O que dispara a besta?")).toBeInTheDocument();
     expect(screen.getByText("Pergunta 2 de 2 · Besta · vale 5 pontos")).toBeInTheDocument();
     expect(await botao("Submeter resposta")).toBeDisabled();
+  });
+
+  it("não conta nem mostra o desafio de uma peça em rascunho", async () => {
+    apiFalsa({ desafioEscondido: true });
+    abrir("/guia/salas?sala=s1");
+    expect(await screen.findByText(/Responde a 2 perguntas/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("link", { name: "Responder" }));
+    expect(await screen.findByText(/Pergunta 1 de 2/)).toBeInTheDocument();
   });
 
   it("a pontuação ao lado lista os desafios da visita", async () => {

@@ -37,7 +37,10 @@ export async function listar(req: Request, res: Response, next: NextFunction): P
       itens.map(async (sala) => {
         const filtroPontos = req.user ? { sala: sala._id } : { sala: sala._id, publicado: true };
         const totalPontos = await Ponto.countDocuments(filtroPontos);
-        return { ...sala.toJSON(), totalPontos };
+        
+        // O guia usa este número: só os publicados, mesmo com sessão aberta
+        const pontosPublicados = await Ponto.countDocuments({ sala: sala._id, publicado: true });
+        return { ...sala.toJSON(), totalPontos, pontosPublicados };
       })
     );
 

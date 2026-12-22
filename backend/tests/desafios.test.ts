@@ -162,6 +162,17 @@ describe("API dos desafios: backoffice", () => {
     expect(um.body.desafio.indiceCorreto).toBe(1);
   });
 
+  it("a lista diz se o ponto está publicado", async () => {
+    const { espada } = await criarPontos();
+    await Ponto.updateOne({ _id: espada.id }, { publicado: false });
+    await Desafio.create({ ...dados(espada.id), publicado: true });
+    const cookie = await entrar("gestor");
+
+    const res = await request(app).get("/api/desafios").set("Cookie", cookie);
+
+    expect(res.body.desafios[0].ponto.publicado).toBe(false);
+  });
+
   it("pesquisa por parte da pergunta", async () => {
     const { espada, elmo } = await criarPontos();
     await Desafio.create(dados(espada.id));
