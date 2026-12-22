@@ -21,8 +21,8 @@
 
 | | Endereço |
 | --- | --- |
-| Guia de visita | https://vanguarda.vercel.app/guia |
-| Backoffice | https://vanguarda.vercel.app/backoffice |
+| Guia de visita | https://vanguarda-museu.vercel.app/guia |
+| Backoffice | https://vanguarda-museu.vercel.app/backoffice |
 | API (Swagger) | https://vanguarda-api.onrender.com/api/docs |
 
 > O backend está no plano grátis do Render: depois de 15 minutos sem uso adormece e o primeiro pedido demora cerca de 1 minuto.
@@ -31,7 +31,7 @@
 
 O **Vanguarda** é um museu fictício dedicado às armas antigas, com salas organizadas por época: Idade Média, Armaduras e Pólvora. A plataforma tem duas partes:
 
-- **Guia de visita**: os visitantes leem QR codes nos pontos de interesse, seguem percursos, respondem a desafios, compram na loja e deixam a sua avaliação.
+- **Guia de visita**: os visitantes leem QR codes nos pontos de interesse, seguem percursos, respondem a desafios, ganham distinções, compram na loja e deixam a sua avaliação.
 - **Backoffice**: os administradores e gestores gerem o museu, as salas, os pontos, os percursos, os desafios, os produtos e as encomendas, e consultam os dashboards.
 
 Projeto desenvolvido para a UC de **Programação Web Avançada** (CTeSP, ESTG-IPP, 2026/27).
@@ -59,6 +59,7 @@ vanguarda/
 │   │   ├── config/       configuração, ligação à BD e Swagger
 │   │   ├── models/       esquemas Mongoose
 │   │   ├── controllers/  lógica de cada pedido
+│   │   ├── services/     regras usadas por vários controllers
 │   │   ├── routes/       endpoints da API
 │   │   ├── middlewares/  autenticação, perfis, validação, uploads e erros
 │   │   ├── validators/   esquemas Zod
@@ -70,8 +71,8 @@ vanguarda/
 │   ├── src/
 │   │   ├── api/          pedidos ao backend
 │   │   ├── components/   componentes reutilizáveis e layouts
-│   │   ├── contexts/     sessão e tema
-│   │   ├── hooks/        useApi, useEnvio, useAuth, useTema
+│   │   ├── contexts/     sessão, visita e tema
+│   │   ├── hooks/        useApi, useEnvio, useAuth, useSessao, useTema
 │   │   ├── pages/        ecrãs do guia e do backoffice
 │   │   ├── routes/       rotas e rotas protegidas
 │   │   ├── styles/       CSS
@@ -141,9 +142,11 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Backend base e autenticação
 - [x] Museu, salas e pontos de interesse
 - [x] Percursos e layouts dos pontos
-- [x] Guia: início, salas e página do ponto
+- [x] Guia: início, salas, página do ponto e percursos
 - [x] Deploy (Render e Vercel)
-- [ ] Desafios
+- [x] Desafios, respostas e distinções (API e backoffice)
+- [x] Guia: progresso da visita, desafios, distinções e resumo
+- [ ] Satisfação
 - [ ] Loja e encomendas
 - [ ] Chat e dashboards
 - [ ] Testes, relatório e entrega
