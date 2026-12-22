@@ -4,6 +4,7 @@ import type { HydratedDocument, QueryFilter } from "mongoose";
 import Percurso from "../models/Percurso.js";
 import type { IPercurso } from "../models/Percurso.js";
 import Ponto from "../models/Ponto.js";
+import Distincao from "../models/Distincao.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
 import { paginar, escaparRegex } from "../utils/listagem.js";
 import type { ListarPercursosQuery } from "../validators/percursoSchemas.js";
@@ -156,11 +157,19 @@ export async function mudarPublicacao(req: Request, res: Response, next: NextFun
   }
 }
 
-// DELETE /api/percursos/:id (Gestor+)
+// DELETE /api/percursos/:id (Gestor+). Não remove se algum visitante já o concluiu.
 export async function remover(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const percurso = await encontrarPercurso(req, res);
     if (!percurso) return;
+
+    // As distinções contam como "percurso concluído" (resumo do visitante e dashboard).
+    // Para o tirar do guia basta despublicar.
+    const temDistincoes = await Distincao.exists({ percurso: percurso._id });
+    if (temDistincoes) {
+      res.status(409).json({ erro: "Não é possível remover um percurso que já foi concluído por visitantes. Despublica-o." });
+      return;
+    }
 
     await percurso.deleteOne();
     res.status(204).end();

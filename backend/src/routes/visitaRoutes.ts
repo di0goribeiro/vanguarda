@@ -17,6 +17,7 @@ router.use(requireVisitante);
  *     description: >
  *       Só pontos publicados de salas publicadas. Há um índice único (sessao, ponto):
  *       marcar o mesmo ponto outra vez devolve 200 com a mesma visita e não conta a dobrar.
+ *       Se este ponto completar um percurso, "distincoes" traz a distinção acabada de ganhar (senão vem vazio).
  *     tags: [Visita]
  *     security:
  *       - visitaAuth: []
@@ -38,6 +39,11 @@ router.use(requireVisitante);
  *                 sessao: 6763c0f1a2b3c4d5e6f70812
  *                 ponto: 6763c0f1a2b3c4d5e6f70901
  *                 data: 2026-12-21T10:15:00.000Z
+ *               distincoes:
+ *                 - _id: 6763c0f1a2b3c4d5e6f70e01
+ *                   sessao: 6763c0f1a2b3c4d5e6f70812
+ *                   percurso: { _id: 6763c0f1a2b3c4d5e6f70b01, nome: Cavaleiros medievais }
+ *                   data: 2026-12-22T10:30:00.000Z
  *       200:
  *         description: O ponto já estava marcado (não conta outra vez)
  *         content:
@@ -49,6 +55,7 @@ router.use(requireVisitante);
  *                 sessao: 6763c0f1a2b3c4d5e6f70812
  *                 ponto: 6763c0f1a2b3c4d5e6f70901
  *                 data: 2026-12-21T10:15:00.000Z
+ *               distincoes: []
  *       400:
  *         description: Id do ponto inválido
  *         content:
@@ -103,7 +110,8 @@ router.get("/", listar);
  *     summary: Progresso da visita em cada percurso publicado
  *     description: >
  *       Conta só os pontos que o visitante vê no guia (publicados e de salas publicadas).
- *       Percursos sem pontos visíveis não aparecem.
+ *       Percursos sem pontos visíveis não aparecem. A percentagem é a dos pontos vistos;
+ *       "concluido" só é true com todos os pontos vistos e todos os desafios publicados respondidos.
  *     tags: [Visita]
  *     security:
  *       - visitaAuth: []
@@ -119,6 +127,8 @@ router.get("/", listar);
  *                   total: 3
  *                   vistos: 1
  *                   percentagem: 33
+ *                   totalDesafios: 2
+ *                   desafiosRespondidos: 1
  *                   concluido: false
  *                   pontosVistos: [6763c0f1a2b3c4d5e6f70901]
  *       401:
