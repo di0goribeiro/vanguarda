@@ -1,0 +1,20 @@
+/* ---------- Produtos da loja no backoffice (T48) ---------- */
+/* A tabela, os filtros, as etiquetas e a paginação vêm de listas.css */
+
+/* Stock baixo ou esgotado */
+.etiqueta.alerta {
+  background: var(--warn);
+  color: var(--warnfg);
+}
+
+/* "24,90 €" sempre na mesma linha */
+.tabela .preco {
+  white-space: nowrap;
+}
+
+/* Preço e stock lado a lado no formulário */
+.dois-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}

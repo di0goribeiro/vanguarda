@@ -147,7 +147,8 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Desafios, respostas e distinções (API e backoffice)
 - [x] Guia: avaliação da visita (satisfação)
 - [x] Backoffice: consultar as respostas de satisfação (pesquisa e filtros)
-- [ ] Loja e encomendas
+- [x] Loja: gestão de produtos (API e backoffice)
+- [ ] Loja no guia, carrinho e encomendas
 - [ ] Chat e dashboards
 - [ ] Testes, relatório e entrega
 
