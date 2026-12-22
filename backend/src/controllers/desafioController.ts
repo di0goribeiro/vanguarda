@@ -5,6 +5,7 @@ import Desafio from "../models/Desafio.js";
 import type { IDesafio } from "../models/Desafio.js";
 import Ponto from "../models/Ponto.js";
 import Sala from "../models/Sala.js";
+import Resposta from "../models/Resposta.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
 import { paginar, escaparRegex } from "../utils/listagem.js";
 import type { ListarDesafiosQuery } from "../validators/desafioSchemas.js";
@@ -153,11 +154,19 @@ export async function mudarPublicacao(req: Request, res: Response, next: NextFun
   }
 }
 
-// DELETE /api/desafios/:id (Gestor+)
+// DELETE /api/desafios/:id (Gestor+). Não remove se já tiver respostas.
 export async function remover(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const desafio = await encontrarDesafio(req, res);
     if (!desafio) return;
+
+    // Com respostas não se remove: os pontos que os visitantes ganharam deixavam de bater certo.
+    // Para o tirar do guia basta despublicar.
+    const temRespostas = await Resposta.exists({ desafio: desafio._id });
+    if (temRespostas) {
+      res.status(409).json({ erro: "Não é possível remover um desafio que já tem respostas. Despublica-o." });
+      return;
+    }
 
     await desafio.deleteOne();
     res.status(204).end();

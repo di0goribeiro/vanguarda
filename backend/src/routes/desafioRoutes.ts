@@ -111,7 +111,7 @@ const router = Router();
  *       403: { description: Utilizador a editar um desafio publicado }
  *       404: { description: Desafio não encontrado }
  *   delete:
- *     summary: Remover desafio (Gestor+)
+ *     summary: Remover desafio (Gestor+). Com respostas dá 409.
  *     tags: [Desafios]
  *     security:
  *       - cookieAuth: []
@@ -120,6 +120,7 @@ const router = Router();
  *       401: { description: Sem sessão }
  *       403: { description: Sem permissão (Utilizador) }
  *       404: { description: Desafio não encontrado }
+ *       409: { description: "O desafio já tem respostas (despublicar em vez de remover)" }
  *
  * /api/desafios/{id}/publicacao:
  *   patch:
