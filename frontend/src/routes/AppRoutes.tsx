@@ -17,13 +17,14 @@ import PercursosGuia from "../pages/guia/Percursos";
 import PercursoGuia from "../pages/guia/Percurso";
 import DesafiosGuia from "../pages/guia/Desafios";
 import MinhaVisita from "../pages/guia/MinhaVisita";
-import Satisfacao from "../pages/guia/Satisfacao";
+import SatisfacaoGuia from "../pages/guia/Satisfacao";
 import Salas from "../pages/backoffice/Salas";
 import Pontos from "../pages/backoffice/Pontos";
 import EditarPonto from "../pages/backoffice/EditarPonto";
 import LayoutPonto from "../pages/backoffice/LayoutPonto";
 import Percursos from "../pages/backoffice/Percursos";
 import Desafios from "../pages/backoffice/Desafios";
+import Satisfacao from "../pages/backoffice/Satisfacao";
 
 
 // Primeira página do backoffice: o Utilizador não tem dashboard
@@ -52,7 +53,7 @@ export default function AppRoutes() {
         <Route path="chat" element={<EmConstrucao titulo="Chat" />} />
         <Route path="desafios" element={<DesafiosGuia />} />
         <Route path="visita" element={<MinhaVisita />} />
-        <Route path="satisfacao" element={<Satisfacao />} />
+        <Route path="satisfacao" element={<SatisfacaoGuia />} />
       </Route>
 
       {/* Backoffice: login e registo são públicos */}
@@ -77,7 +78,7 @@ export default function AppRoutes() {
             <Route path="dashboard" element={<EmConstrucao titulo="Dashboard" />} />
             <Route path="produtos" element={<EmConstrucao titulo="Produtos" />} />
             <Route path="encomendas" element={<EmConstrucao titulo="Encomendas" />} />
-            <Route path="satisfacao" element={<EmConstrucao titulo="Satisfação" />} />
+            <Route path="satisfacao" element={<Satisfacao />} />
           </Route>
 
           {/* Só Administrador */}

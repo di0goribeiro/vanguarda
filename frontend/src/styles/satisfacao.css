@@ -95,3 +95,21 @@
     align-self: flex-start;
   }
 }
+
+/* ---------- Respostas de satisfação no backoffice (T46) ---------- */
+/* A tabela, os filtros e a paginação vêm de listas.css; os cartões dos totais de visita.css */
+
+.satisfacao-totais {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+/* No telemóvel a tabela desliza para o lado em vez de apertar o comentário */
+.tabela .satisfacao-comentario {
+  min-width: 240px;
+}
+
+.tabela .satisfacao-data {
+  white-space: nowrap;
+}

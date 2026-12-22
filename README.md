@@ -146,7 +146,7 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Deploy (Render e Vercel)
 - [x] Desafios, respostas e distinções (API e backoffice)
 - [x] Guia: avaliação da visita (satisfação)
-- [ ] Satisfação: consultar as respostas no backoffice
+- [x] Backoffice: consultar as respostas de satisfação (pesquisa e filtros)
 - [ ] Loja e encomendas
 - [ ] Chat e dashboards
 - [ ] Testes, relatório e entrega
