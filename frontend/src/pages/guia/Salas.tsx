@@ -100,6 +100,8 @@ export default function Salas() {
         </>
       ) : sala ? (
         <>
+          {/* key: ao mudar de sala, a foto começa do zero (esquece se a anterior falhou) */}
+          <FotoDaSala key={`foto:${sala._id}`} sala={sala} />
           <div className="linha entre">
             <h1>{sala.nome}</h1>
             <span className="mut">
@@ -118,6 +120,21 @@ export default function Salas() {
         </>
       )}
     </section>
+  );
+}
+
+// Foto da sala com a fonte e a licença. Sem foto, ou se o ficheiro não existir, não aparece nada.
+function FotoDaSala({ sala }: { sala: Sala }) {
+  const [imagemFalhou, setImagemFalhou] = useState(false);
+
+  if (!sala.imagem?.url || imagemFalhou) return null;
+
+  // Usa o estilo da imagem do Início (museu.css)
+  return (
+    <figure className="imagem-museu">
+      <img src={sala.imagem.url} alt={`Imagem da sala ${sala.nome}`} onError={() => setImagemFalhou(true)} />
+      {sala.imagem.creditos && <figcaption>Fonte: {sala.imagem.creditos}</figcaption>}
+    </figure>
   );
 }
 
