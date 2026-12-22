@@ -44,3 +44,11 @@ export const STOCK_BAIXO = 5;
 export function textoPreco(preco: number): string {
   return `${preco.toFixed(2).replace(".", ",")} €`;
 }
+
+// Disponibilidade para o visitante: "Esgotado", "Última unidade", "Últimas 2 unidades" ou "Disponível"
+export function textoStock(stock: number): string {
+  if (stock === 0) return "Esgotado";
+  if (stock === 1) return "Última unidade";
+  if (stock <= STOCK_BAIXO) return `Últimas ${stock} unidades`;
+  return "Disponível";
+}
