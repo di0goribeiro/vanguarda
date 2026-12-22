@@ -43,7 +43,7 @@ const router = Router();
  *       - $ref: "#/components/parameters/publicado"
  *     responses:
  *       200:
- *         description: Uma página de salas. Cada sala traz totalPontos (o visitante só conta os publicados).
+ *         description: Uma página de salas. Cada sala traz totalPontos (o visitante só conta os publicados) e pontosPublicados.
  *         content:
  *           application/json:
  *             example:
@@ -53,6 +53,7 @@ const router = Router();
  *                   piso: 1
  *                   publicado: true
  *                   totalPontos: 2
+ *                   pontosPublicados: 1
  *               total: 3
  *               pagina: 1
  *               limite: 10

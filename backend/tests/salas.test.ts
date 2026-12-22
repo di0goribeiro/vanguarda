@@ -206,4 +206,17 @@ describe("API das salas", () => {
 
     expect(res.body.salas[0].totalPontos).toBe(1);
   });
+
+  it("com sessão, pontosPublicados não conta os rascunhos", async () => {
+    const sala = await Sala.create({ ...DADOS, publicado: true });
+    const ponto = { descricao: "Peça do século XV.", categoria: "armaduras" as const, sala: sala._id };
+    await Ponto.create({ ...ponto, titulo: "Elmo", publicado: true });
+    await Ponto.create({ ...ponto, titulo: "Rascunho", publicado: false });
+    const cookie = await entrar("gestor");
+
+    const res = await request(app).get("/api/salas").set("Cookie", cookie);
+
+    expect(res.body.salas[0].totalPontos).toBe(2);
+    expect(res.body.salas[0].pontosPublicados).toBe(1);
+  });
 });

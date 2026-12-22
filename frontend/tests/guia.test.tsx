@@ -15,9 +15,10 @@ const MUSEU: Museu = {
   horario: "Terça a domingo, 10h às 18h",
 };
 
+// A primeira sala tem 3 pontos, mas um está em rascunho: o guia mostra 2
 const SALAS: Sala[] = [
-  { _id: "s1", nome: "Idade Média", descricao: "Espadas, bestas e as primeiras defesas.", piso: 0, publicado: true, totalPontos: 2 },
-  { _id: "s2", nome: "Armaduras", descricao: "Elmos e armaduras de placas.", piso: 1, publicado: true, totalPontos: 1 },
+  { _id: "s1", nome: "Idade Média", descricao: "Espadas, bestas e as primeiras defesas.", piso: 0, publicado: true, totalPontos: 3, pontosPublicados: 2 },
+  { _id: "s2", nome: "Armaduras", descricao: "Elmos e armaduras de placas.", piso: 1, publicado: true, totalPontos: 1, pontosPublicados: 1 },
 ];
 
 const SALA_1 = { _id: "s1", nome: "Idade Média", piso: 0 };

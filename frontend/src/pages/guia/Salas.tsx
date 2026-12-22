@@ -104,7 +104,7 @@ export default function Salas() {
             <h1>{sala.nome}</h1>
             <span className="mut">
               Sala {numeroRomano(indice + 1)} · {nomePiso(sala.piso)}
-              {visita && ` · vistas ${vistasNaSala(visita, sala)} de ${sala.totalPontos ?? 0}`}
+              {visita && ` · vistas ${vistasNaSala(visita, sala)} de ${sala.pontosPublicados ?? 0}`}
             </span>
           </div>
           <p className="descricao-sala">{sala.descricao}</p>
@@ -125,7 +125,10 @@ export default function Salas() {
 function DesafioDaSala({ sala }: { sala: Sala }) {
   const { dados } = useApi<ListaDesafios>(URL_DESAFIOS_GUIA);
   const { dados: visita } = useSessao();
-  const desafios = dados?.desafios.filter((desafio) => desafio.ponto?.sala === sala._id) ?? [];
+
+  // Com sessão (equipa) a API manda também os desafios de peças em rascunho: o guia esconde-os
+  const desafios = dados?.desafios.filter((desafio) => desafio.ponto?.publicado && desafio.ponto.sala === sala._id) ?? [];
+
   if (desafios.length === 0) return null;
 
   const respondidos = desafios.filter((desafio) => respostaAo(visita, desafio._id)).length;
