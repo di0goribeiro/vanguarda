@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router";
 import { useAuth } from "../hooks/useAuth";
 import { GESTOR_OU_ADMIN, SO_ADMIN, TODOS_OS_PERFIS } from "../types/user";
 import RotaProtegida from "./RotaProtegida";
+import { CartProvider } from "../contexts/CartProvider";
 import GuiaLayout from "../components/layouts/GuiaLayout";
 import BackofficeLayout from "../components/layouts/BackofficeLayout";
 import EmConstrucao from "../pages/EmConstrucao";
@@ -20,6 +21,7 @@ import MinhaVisita from "../pages/guia/MinhaVisita";
 import SatisfacaoGuia from "../pages/guia/Satisfacao";
 import Loja from "../pages/guia/Loja";
 import ProdutoGuia from "../pages/guia/Produto";
+import Carrinho from "../pages/guia/Carrinho";
 import Salas from "../pages/backoffice/Salas";
 import Pontos from "../pages/backoffice/Pontos";
 import EditarPonto from "../pages/backoffice/EditarPonto";
@@ -43,7 +45,15 @@ export default function AppRoutes() {
       <Route path="/" element={<Navigate to="/guia" replace />} />
 
       {/* Guia do visitante: público, só mostra conteúdo publicado */}
-      <Route path="/guia" element={<GuiaLayout />}>
+      {/* O carrinho fica por fora do layout, porque o ícone do topo mostra o nº de artigos */}
+      <Route
+        path="/guia"
+        element={
+          <CartProvider>
+            <GuiaLayout />
+          </CartProvider>
+        }
+      >
         <Route index element={<Inicio />} />
         <Route path="salas" element={<SalasGuia />} />
         <Route path="pontos/:id" element={<PontoGuia />} />
@@ -51,7 +61,8 @@ export default function AppRoutes() {
         <Route path="percursos/:id" element={<PercursoGuia />} />
         <Route path="loja" element={<Loja />} />
         <Route path="loja/:id" element={<ProdutoGuia />} />
-        <Route path="carrinho" element={<EmConstrucao titulo="Carrinho" />} />
+        <Route path="carrinho" element={<Carrinho />} />
+        <Route path="checkout" element={<EmConstrucao titulo="Checkout" />} />
         <Route path="encomendas" element={<EmConstrucao titulo="As minhas encomendas" />} />
         <Route path="chat" element={<EmConstrucao titulo="Chat" />} />
         <Route path="desafios" element={<DesafiosGuia />} />

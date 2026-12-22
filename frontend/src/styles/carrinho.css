@@ -1,0 +1,187 @@
+/* ---------- Carrinho da loja (T50) ---------- */
+
+/* Número de artigos no ícone do carrinho */
+.icone-carrinho {
+  position: relative;
+}
+
+.contador {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--acc);
+  color: var(--accfg);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* ---------- Botão "Adicionar" ---------- */
+
+/* Na loja, a moldura passa do link para o <li>, para o botão ficar dentro do cartão */
+.produto-cartao {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.produto-cartao:hover {
+  border-color: var(--acc);
+}
+
+.produto-cartao .peca {
+  flex: 1;
+  height: auto;
+  border: 0;
+}
+
+.adicionar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.adicionar .botao {
+  align-self: center;
+}
+
+/* No cartão: texto à esquerda e botão "+" à direita */
+.produto-cartao .adicionar {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  padding: 0 8px 8px;
+  font-size: 13px;
+}
+
+.produto-cartao .adicionar .botao {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 20px;
+}
+
+/* Esgotado ou quantidade no limite */
+.adicionar .botao:disabled,
+.quantidade .botao-icone:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Página do carrinho ---------- */
+
+.guia-carrinho {
+  max-width: 1040px;
+}
+
+.guia-carrinho p {
+  margin: 0;
+}
+
+/* Telemóvel: resumo por baixo dos produtos */
+.carrinho-grelha,
+.carrinho-itens,
+.carrinho-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.carrinho-itens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carrinho-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.carrinho-item .miniatura {
+  flex: none;
+}
+
+.carrinho-dados {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.carrinho-dados > a {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.carrinho-dados .mut,
+.carrinho-resumo p {
+  font-size: 13px;
+}
+
+/* − 2 + */
+.quantidade {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quantidade .botao-icone {
+  font: inherit;
+  font-size: 20px;
+}
+
+.quantidade span {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Total da linha e botão Remover */
+.carrinho-lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+/* 44 px de altura para o dedo (RNF08) */
+.carrinho-lado .chip {
+  min-height: 44px;
+  border-radius: 22px;
+}
+
+.carrinho-total {
+  font-size: 20px;
+}
+
+/* PC: produtos à esquerda e resumo à direita */
+@media (min-width: 1024px) {
+  .carrinho-grelha {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .carrinho-itens {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .carrinho-resumo {
+    flex: none;
+    width: 340px;
+  }
+}

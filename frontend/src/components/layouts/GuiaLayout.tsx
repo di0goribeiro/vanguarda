@@ -2,11 +2,15 @@ import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import BotaoTema from "../BotaoTema";
 import { SessaoProvider } from "../../contexts/SessaoProvider";
+import { useCarrinho } from "../../hooks/useCarrinho";
+import { contarArtigos, textoArtigos } from "../../types/carrinho";
 
 // Layout do guia do visitante.
 // Telemóvel: separadores no topo. PC (>= 1024 px): menu lateral à esquerda.
 export default function GuiaLayout() {
   const [menuAberto, setMenuAberto] = useState(false);
+  const { itens } = useCarrinho();
+  const artigos = contarArtigos(itens);
 
   return (
     <div className="guia">
@@ -19,9 +23,13 @@ export default function GuiaLayout() {
           <div className="topo-acoes">
             <BotaoTema />
             <Link
-              className="botao-icone"
+              className="botao-icone icone-carrinho"
               to="/guia/carrinho"
-              aria-label="Carrinho"
+              aria-label={
+                artigos === 0
+                  ? "Carrinho"
+                  : `Carrinho, ${textoArtigos(artigos)}`
+              }
             >
               <svg
                 width="20"
@@ -35,6 +43,7 @@ export default function GuiaLayout() {
                 <path d="M5 8h14l-1 12H6z" />
                 <path d="M9 8V6a3 3 0 0 1 6 0v2" />
               </svg>
+              {artigos > 0 && <span className="contador">{artigos}</span>}
             </Link>
             <button
               type="button"
