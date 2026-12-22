@@ -5,6 +5,18 @@ import { api } from "./cliente";
 
 export const URL_DESAFIOS = "/api/desafios";
 
+// Guia: só os publicados (mesmo com sessão da equipa). 50 é o máximo da API por página.
+export const URL_DESAFIOS_GUIA = `${URL_DESAFIOS}?publicado=true&limit=50`;
+
+export const urlDesafiosDoPonto = (idPonto: string) => `${URL_DESAFIOS_GUIA}&ponto=${encodeURIComponent(idPonto)}`;
+
+// Ecrã do desafio aberto a partir de uma peça. Com percurso, o "voltar" regressa a ele.
+export function linkDesafiosDoPonto(idPonto: string, idPercurso: string | null): string {
+  const parametros = new URLSearchParams({ ponto: idPonto });
+  if (idPercurso) parametros.set("percurso", idPercurso);
+  return `/guia/desafios?${parametros}`;
+}
+
 export interface FiltrosDesafios {
   pagina: number;
   pesquisa: string; // parte da pergunta

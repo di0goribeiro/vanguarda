@@ -1,0 +1,402 @@
+/* ---------- Visita no guia (T44): progresso, desafios, distinção e resumo ---------- */
+
+/* Página do ponto: "Marcar como visto" e "Responder ao desafio" */
+.acoes-ponto {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.acoes-ponto .botao {
+  align-self: stretch;
+}
+
+.ponto-visto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--ok);
+  color: var(--okfg);
+  font-weight: 600;
+}
+
+/* "Visto" nos cartões e na lista do percurso */
+.peca .etiqueta,
+.passo-percurso > .etiqueta,
+.percurso-guia .etiqueta {
+  flex: none;
+  align-self: flex-start;
+}
+
+/* ---------- Percurso: progresso e distinção ---------- */
+
+.progresso-percurso {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.passo-percurso.proximo {
+  border: 2px solid var(--acc);
+}
+
+.passo-percurso > .estado-passo {
+  align-self: center;
+}
+
+.percurso-guia .barra-percurso {
+  margin-top: 6px;
+}
+
+.aviso-distincao {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tag);
+  color: var(--tagfg);
+}
+
+.aviso-distincao span {
+  font-size: 13px;
+}
+
+/* ---------- Distinção ---------- */
+
+.cartao-distincao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--tag);
+  color: var(--tagfg);
+  text-align: center;
+  font-size: 13px;
+}
+
+.cartao-distincao b {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.novas-distincoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- Desafio da sala ---------- */
+
+.desafio-sala {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 480px;
+  padding: 16px;
+}
+
+/* ---------- Ecrã do desafio ---------- */
+
+.guia-desafio-grelha {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.guia-desafio {
+  flex: 1;
+  min-width: 0;
+  max-width: 680px;
+}
+
+.guia-desafio p {
+  margin: 0;
+}
+
+.guia-desafio h1 {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+/* Um traço por pergunta */
+.passos-desafio {
+  display: flex;
+  gap: 6px;
+}
+
+.passos-desafio span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.passos-desafio .feito {
+  background: var(--acc);
+}
+
+.opcoes-desafio {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+/* position: o radio escondido fica preso à sua opção */
+.opcao-desafio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 15px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.opcoes-desafio:disabled .opcao-desafio {
+  cursor: default;
+}
+
+.opcao-desafio:has(input:focus-visible) {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.opcao-desafio .letra {
+  width: 24px;
+  text-align: center;
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+  color: var(--acc);
+}
+
+.opcao-desafio b {
+  font-size: 12px;
+}
+
+.opcao-desafio.escolhida {
+  border: 2px solid var(--acc);
+  background: var(--tag);
+}
+
+.opcao-desafio.certa {
+  border: 2px solid var(--okfg);
+  background: var(--ok);
+}
+
+.opcao-desafio.certa b {
+  color: var(--okfg);
+}
+
+.opcao-desafio.errada {
+  border: 2px solid #8a2e1e;
+  background: #f6e1dc;
+}
+
+.opcao-desafio.errada b {
+  color: #8a2e1e;
+}
+
+:root[data-tema="escuro"] .opcao-desafio.errada {
+  border-color: #e59a8c;
+  background: #3a1e19;
+}
+
+:root[data-tema="escuro"] .opcao-desafio.errada b {
+  color: #f0b3a7;
+}
+
+.guia-desafio .botao[type="submit"] {
+  width: 100%;
+}
+
+.guia-desafio .botao:disabled {
+  cursor: not-allowed;
+}
+
+.resultado-desafio,
+.caixa-pontuacao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+}
+
+.guia-desafio-lado {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pontos-grandes {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 32px;
+  color: var(--acc);
+}
+
+.lista-desafios {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-desafios li + li {
+  border-top: 1px solid var(--line);
+}
+
+.lista-desafios a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.romano {
+  width: 28px;
+  text-align: center;
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+  color: var(--acc);
+}
+
+/* ---------- Resumo: a minha visita ---------- */
+
+.guia-visita {
+  max-width: 1040px;
+}
+
+.guia-visita p {
+  margin: 0;
+}
+
+/* Telemóvel: a distinção primeiro, na largura toda, e os 3 totais por baixo */
+.visita-totais {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.visita-totais .cartao-distincao {
+  grid-column: 1 / -1;
+  order: -1;
+}
+
+.visita-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.visita-total b {
+  font-size: 28px;
+}
+
+.visita-grelha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.visita-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.visita-percurso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Telemóvel: botões do resumo na largura toda, como na mockup */
+@media (max-width: 1023px) {
+  .guia-visita > .linha .botao,
+  .guia-desafio > .linha .botao {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .acoes-ponto {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .acoes-ponto > div {
+    width: 100%;
+  }
+
+  .guia-desafio-grelha {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 32px;
+  }
+
+  .guia-desafio-lado {
+    flex: none;
+    width: 300px;
+  }
+
+  .guia-desafio h1 {
+    font-size: 32px;
+  }
+
+  .opcoes-desafio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guia-desafio .botao[type="submit"] {
+    width: auto;
+  }
+
+  .passo-percurso > .estado-passo {
+    align-self: flex-start;
+  }
+
+  /* 3 totais e a distinção na mesma linha */
+  .visita-totais {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .visita-totais .cartao-distincao {
+    grid-column: auto;
+    order: 0;
+  }
+
+  .visita-totais .cartao-distincao svg {
+    display: none;
+  }
+
+  .visita-grelha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .visita-percursos {
+    grid-column: 1 / -1;
+  }
+}

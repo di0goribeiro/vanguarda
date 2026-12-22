@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import BotaoIniciarVisita from "../../components/BotaoIniciarVisita";
 import Carregando from "../../components/Carregando";
 import Mensagem from "../../components/Mensagem";
 import { useApi } from "../../hooks/useApi";
+import { useSessao } from "../../hooks/useSessao";
 import { URL_MUSEU } from "../../api/museu";
 import { URL_SALAS_GUIA } from "../../api/salas";
 import type { Museu } from "../../types/museu";
 import { nomePiso, numeroRomano, textoPecas, type ListaSalas } from "../../types/sala";
+import { vistasNaSala } from "../../types/visita";
 
 // Início do guia: apresentação do museu, "Iniciar visita" e as salas.
 // Mostra o que o Administrador guardou em "Dados do museu" e as salas publicadas.
@@ -49,9 +52,7 @@ export default function Inicio() {
         <h1 className="titulo-museu">{nome}</h1>
         <p className="descricao-museu">{descricao}</p>
         <div className="linha">
-          <Link className="botao" to="/guia/salas">
-            Iniciar visita
-          </Link>
+          <BotaoIniciarVisita />
           <Link className="botao secundario" to="/guia/percursos">
             Ver percursos
           </Link>
@@ -97,6 +98,7 @@ export default function Inicio() {
 // Lista "As salas": cada sala abre o ecrã Salas já com essa sala escolhida
 function SalasDoMuseu() {
   const { dados, erro, aCarregar, recarregar } = useApi<ListaSalas>(URL_SALAS_GUIA);
+  const { dados: visita } = useSessao();
 
   if (aCarregar) return <Carregando texto="A carregar as salas…" />;
   if (erro || !dados) return <Mensagem tipo="erro" texto={erro} aoTentarOutraVez={recarregar} />;
@@ -118,6 +120,13 @@ function SalasDoMuseu() {
                   {nomePiso(sala.piso)} · {textoPecas(sala.totalPontos ?? 0)}
                 </span>
               </span>
+              {/* Com a visita iniciada: peças vistas / total */}
+              {visita && (
+                <span className="etiqueta">
+                  {vistasNaSala(visita, sala)}/{sala.totalPontos ?? 0}
+                  <span className="so-leitor"> peças vistas</span>
+                </span>
+              )}
               <span aria-hidden="true">›</span>
             </Link>
           </li>

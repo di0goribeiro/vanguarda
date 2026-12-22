@@ -1,14 +1,15 @@
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { NOMES_CATEGORIAS, NOMES_SECCOES, temConteudo, type Layout, type Ponto, type TipoSeccao } from "../types/ponto";
 
 interface Props {
   ponto: Ponto;
   layout: Layout;
+  acoes?: ReactNode; // botões do guia, a seguir à descrição (a pré-visualização não os tem)
 }
 
 // Página do ponto de interesse com um layout.
 // É usada na pré-visualização do backoffice e no guia : assim as duas são iguais.
-export default function PaginaPonto({ ponto, layout }: Props) {
+export default function PaginaPonto({ ponto, layout, acoes }: Props) {
   const [imagemFalhou, setImagemFalhou] = useState(false); // ficheiro da imagem não existe
 
   // Só as secções visíveis e com conteúdo, pela ordem do layout
@@ -34,7 +35,10 @@ export default function PaginaPonto({ ponto, layout }: Props) {
 
         <div className="ponto-seccoes">
           {seccoes.map((tipo) => (
+            <Fragment key={tipo}>
             <Seccao key={tipo} tipo={tipo} ponto={ponto} />
+            {tipo === "descricao" && acoes}
+            </Fragment>
           ))}
         </div>
       </article>
