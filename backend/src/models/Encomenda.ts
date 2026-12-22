@@ -42,7 +42,7 @@ const encomendaSchema = new Schema<IEncomenda>({
   total: { type: Number, required: true, min: 0 },
   estado: { type: String, enum: ESTADOS_ENCOMENDA, default: "pendente" },
   pagamento: {
-    metodo: { type: String, enum: METODOS_PAGAMENTO }, // escolhido ao pagar (T52)
+    metodo: { type: String, enum: METODOS_PAGAMENTO }, // escolhido ao pagar
     simulado: { type: Boolean, default: true }, // nunca é cobrado nada
   },
   criadaEm: { type: Date, default: Date.now },

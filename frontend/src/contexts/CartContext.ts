@@ -8,6 +8,7 @@ export interface CarrinhoValor {
   adicionar: (produto: Produto) => void; // junta 1 unidade
   mudarQuantidade: (idProduto: string, quantidade: number) => void; // entre 1 e o stock
   remover: (idProduto: string) => void;
+  esvaziar: () => void; // depois de pagar
 }
 
 // Valor por defeito: só é usado se faltar o CartProvider
@@ -16,4 +17,5 @@ export const CartContext = createContext<CarrinhoValor>({
   adicionar: () => {},
   mudarQuantidade: () => {},
   remover: () => {},
+  esvaziar: () => {},
 });

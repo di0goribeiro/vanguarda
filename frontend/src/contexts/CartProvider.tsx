@@ -77,5 +77,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     guardar(itens.filter((item) => item.produto._id !== idProduto));
   }
 
-  return <CartContext value={{ itens, adicionar, mudarQuantidade, remover }}>{children}</CartContext>;
+  function esvaziar() {
+    guardar([]);
+  }
+
+  return (
+    <CartContext value={{ itens, adicionar, mudarQuantidade, remover, esvaziar }}>{children}</CartContext>
+  );
 }

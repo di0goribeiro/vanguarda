@@ -1,13 +1,17 @@
 import { beforeAll, afterEach, afterAll } from "vitest";
 import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { MongoMemoryReplSet } from "mongodb-memory-server";
 
-let mongo: MongoMemoryServer;
+let mongo: MongoMemoryReplSet;
 
 // Antes de todos os testes: cria uma BD temporária e liga-se a ela
 beforeAll(async () => {
   // Dá até 60 s ao MongoDB para arrancar (no Windows a 1.ª vez é lenta)
-  mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 60000 } });
+  // Replica set (como o Atlas) com 1 servidor: sem isto o MongoDB não aceita transações
+  mongo = await MongoMemoryReplSet.create({
+    replSet: { count: 1 },
+    instanceOpts: [{ launchTimeout: 60000 }],
+  });
   await mongoose.connect(mongo.getUri());
 });
 

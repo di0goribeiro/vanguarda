@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { METODOS_PAGAMENTO } from "../models/Encomenda.js";
 import { idMongo } from "../utils/listagem.js";
 
 // Um produto do carrinho. Só o id e a quantidade: o Zod deita fora o resto (ex.: um preço enviado pelo cliente).
@@ -33,3 +34,10 @@ export const encomendaSchema = z.object({
 });
 
 export type DadosEncomenda = z.infer<typeof encomendaSchema>;
+
+// POST /api/encomendas/:id/pagamento. Só o método: não se pedem dados de cartão nem telemóvel.
+export const pagamentoSchema = z.object({
+  metodo: z.enum(METODOS_PAGAMENTO, "Escolhe cartão ou MB Way."),
+});
+
+export type DadosPagamento = z.infer<typeof pagamentoSchema>;

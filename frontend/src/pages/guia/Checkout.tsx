@@ -2,15 +2,15 @@ import { useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
 import Campo from "../../components/Campo";
 import Mensagem from "../../components/Mensagem";
-import { criarEncomenda } from "../../api/encomendas";
+import { criarEncomenda, pagarEncomenda } from "../../api/encomendas";
 import { useCarrinho } from "../../hooks/useCarrinho";
 import { useEnvio } from "../../hooks/useEnvio";
 import { useSessao } from "../../hooks/useSessao";
 import { totalDoCarrinho, totalDoItem } from "../../types/carrinho";
-import { numeroEncomenda, type Encomenda } from "../../types/encomenda";
+import { METODOS_PAGAMENTO, numeroEncomenda, type Encomenda, type MetodoPagamento } from "../../types/encomenda";
 import { textoPreco } from "../../types/produto";
 
-// Checkout (/guia/checkout): nome e email → a API cria a encomenda pendente.
+// Checkout (/guia/checkout): nome e email → encomenda pendente → pagamento simulado → encomenda confirmada.
 export default function Checkout() {
   const { itens } = useCarrinho();
   const { dados: visita, iniciar, recarregar } = useSessao();
@@ -41,7 +41,10 @@ export default function Checkout() {
     if (!criada) recarregar();
   }
 
-  if (encomenda) return <EncomendaCriada encomenda={encomenda} precoMudou={precoMudou} />;
+  if (encomenda?.estado === "pendente") {
+    return <Pagamento encomenda={encomenda} precoMudou={precoMudou} aoPagar={setEncomenda} />;
+  }
+  if (encomenda) return <EncomendaConfirmada encomenda={encomenda} />;
 
   if (itens.length === 0) {
     return (
@@ -139,8 +142,32 @@ function Passos({ atual }: { atual: number }) {
   );
 }
 
-// Encomenda criada, com os preços da API. O pagamento entra aqui na T52.
-function EncomendaCriada({ encomenda, precoMudou }: { encomenda: Encomenda; precoMudou: boolean }) {
+interface PagamentoProps {
+  encomenda: Encomenda;
+  precoMudou: boolean;
+  aoPagar: (paga: Encomenda) => void;
+}
+
+// Passo 3: a encomenda criada, com os preços da API, e o pagamento simulado
+function Pagamento({ encomenda, precoMudou, aoPagar }: PagamentoProps) {
+  const { esvaziar } = useCarrinho();
+  const { recarregar } = useSessao();
+  const { enviar, aEnviar, erro, erros } = useEnvio();
+  const [metodo, setMetodo] = useState<MetodoPagamento>("cartao");
+
+  async function aoSubmeter(evento: SubmitEvent<HTMLFormElement>) {
+    evento.preventDefault();
+
+    const pago = await enviar(async () => {
+      const paga = await pagarEncomenda(encomenda._id, metodo);
+      esvaziar(); // só aqui: se o pagamento falhar, o carrinho fica como estava
+      aoPagar(paga);
+    });
+
+    // A visita pode ter expirado: volta a lê-la
+    if (!pago) recarregar();
+  }
+
   return (
     <section className="pagina guia-carrinho">
       <Link className="voltar" to="/guia/carrinho">
@@ -149,32 +176,100 @@ function EncomendaCriada({ encomenda, precoMudou }: { encomenda: Encomenda; prec
       <h1>Finalizar compra</h1>
       <Passos atual={3} />
 
+      <div className="carrinho-grelha">
+        <form className="cartao formulario checkout-form" onSubmit={aoSubmeter}>
+          <fieldset className="metodos">
+            <legend>Pagamento simulado</legend>
+            {METODOS_PAGAMENTO.map(({ valor, texto }) => (
+              <label key={valor} className="metodo">
+                <input
+                  type="radio"
+                  name="metodo"
+                  value={valor}
+                  checked={metodo === valor}
+                  onChange={() => setMetodo(valor)}
+                />
+                {texto}
+              </label>
+            ))}
+          </fieldset>
+          <p className="mut">Nenhum valor é cobrado. Serve só para demonstração.</p>
+          <Mensagem tipo="erro" texto={erro} />
+          <button type="submit" className="botao largo" disabled={aEnviar}>
+            {aEnviar ? "A pagar…" : "Pagar e confirmar"}
+          </button>
+        </form>
+
+        <section className="cartao carrinho-resumo encomenda-criada" aria-label="Encomenda">
+          <div className="linha entre">
+            <h2 role="status">Encomenda n.º {numeroEncomenda(encomenda)} criada</h2>
+            <span className="etiqueta">Pendente de pagamento</span>
+          </div>
+          {precoMudou && (
+            <Mensagem tipo="aviso" texto="O preço de um produto mudou desde que o adicionaste. Este é o total atual." />
+          )}
+          <ItensEncomenda encomenda={encomenda} erros={erros} />
+          <p className="mut">
+            Em nome de {encomenda.nome} ({encomenda.email}), para levantar no museu. Só fica confirmada depois do
+            pagamento.
+          </p>
+        </section>
+      </div>
+    </section>
+  );
+}
+
+// Depois de pagar
+function EncomendaConfirmada({ encomenda }: { encomenda: Encomenda }) {
+  const metodo = METODOS_PAGAMENTO.find((m) => m.valor === encomenda.pagamento.metodo);
+
+  return (
+    <section className="pagina guia-carrinho">
+      <h1>Compra concluída</h1>
+      <div className="sucesso" role="status">
+        <h2>Encomenda n.º {numeroEncomenda(encomenda)} confirmada</h2>
+        <p>Guarda este número para levantares a encomenda no museu.</p>
+      </div>
+
       <section className="cartao carrinho-resumo encomenda-criada" aria-label="Encomenda">
+        <ItensEncomenda encomenda={encomenda} />
         <div className="linha entre">
-          <h2 role="status">Encomenda n.º {numeroEncomenda(encomenda)} criada</h2>
-          <span className="etiqueta">Pendente de pagamento</span>
+          <span className="mut">Pagamento</span>
+          <span>{metodo?.texto}</span>
         </div>
-        {precoMudou && (
-          <Mensagem tipo="aviso" texto="O preço de um produto mudou desde que o adicionaste. Este é o total atual." />
-        )}
-        <ul className="checkout-itens">
-          {encomenda.itens.map((item) => (
-            <li key={item.produto} className="linha entre">
+        <p className="mut">
+          Em nome de {encomenda.nome} ({encomenda.email}).
+        </p>
+      </section>
+
+      <Link className="botao" to="/guia/loja">
+        Voltar à loja
+      </Link>
+    </section>
+  );
+}
+
+// Produtos e total da encomenda. "erros" traz os produtos que ficaram sem stock, ex.: { "itens.0": "Só há…" }
+function ItensEncomenda({ encomenda, erros = {} }: { encomenda: Encomenda; erros?: Record<string, string> }) {
+  return (
+    <>
+      <ul className="checkout-itens">
+        {encomenda.itens.map((item, i) => (
+          <li key={item.produto}>
+            <div className="linha entre">
               <span>
                 {item.qtd} × {item.nome}
               </span>
               <span>{textoPreco(item.precoUnit)} / un.</span>
-            </li>
-          ))}
-        </ul>
-        <div className="linha entre">
-          <h2>Total</h2>
-          <b className="carrinho-total">{textoPreco(encomenda.total)}</b>
-        </div>
-        <p className="mut">
-          Em nome de {encomenda.nome} ({encomenda.email}), para levantar no museu. Só fica confirmada depois do pagamento.
-        </p>
-      </section>
-    </section>
+            </div>
+            {erros[`itens.${i}`] && <span className="erro-campo">{erros[`itens.${i}`]}</span>}
+          </li>
+        ))}
+      </ul>
+      <div className="linha entre">
+        <h2>Total</h2>
+        <b className="carrinho-total">{textoPreco(encomenda.total)}</b>
+      </div>
+    </>
   );
 }
