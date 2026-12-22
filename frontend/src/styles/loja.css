@@ -1,0 +1,79 @@
+/* ---------- Loja no guia (T49) ---------- */
+/* Os cartões vêm de guia.css, os filtros e as etiquetas de listas.css e produtos.css */
+
+.guia-loja,
+.guia-produto {
+  max-width: 1040px;
+}
+
+/* Tira a margem por defeito dos parágrafos (o espaço vem do gap da .pagina) */
+.guia-loja p,
+.guia-produto p {
+  margin: 0;
+}
+
+/* Botões do tamanho do texto, não da linha toda */
+.guia-loja > .botao,
+.guia-produto > .botao {
+  align-self: flex-start;
+}
+
+/* No cartão a descrição ocupa no máximo 2 linhas (o texto todo está na página do produto) */
+.resumo-produto {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.guia-loja .peca .etiqueta {
+  align-self: flex-start;
+}
+
+.preco-produto {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* No cartão o preço fica sempre em baixo */
+.peca .preco-produto {
+  margin-top: auto;
+}
+
+/* Página do produto: imagem por cima; no PC fica à esquerda */
+.produto-grelha,
+.produto-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.produto-dados h1 {
+  overflow-wrap: anywhere;
+}
+
+/* pre-line: respeita as mudanças de linha escritas no backoffice */
+.descricao-produto {
+  max-width: 65ch;
+  line-height: 1.6;
+  color: var(--txt2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+  .produto-grelha {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .produto-grelha .imagem-museu,
+  .produto-dados {
+    flex: 1;
+    min-width: 0;
+  }
+}

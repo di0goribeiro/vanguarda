@@ -18,6 +18,8 @@ import PercursoGuia from "../pages/guia/Percurso";
 import DesafiosGuia from "../pages/guia/Desafios";
 import MinhaVisita from "../pages/guia/MinhaVisita";
 import SatisfacaoGuia from "../pages/guia/Satisfacao";
+import Loja from "../pages/guia/Loja";
+import ProdutoGuia from "../pages/guia/Produto";
 import Salas from "../pages/backoffice/Salas";
 import Pontos from "../pages/backoffice/Pontos";
 import EditarPonto from "../pages/backoffice/EditarPonto";
@@ -47,7 +49,8 @@ export default function AppRoutes() {
         <Route path="pontos/:id" element={<PontoGuia />} />
         <Route path="percursos" element={<PercursosGuia />} />
         <Route path="percursos/:id" element={<PercursoGuia />} />
-        <Route path="loja" element={<EmConstrucao titulo="Loja" />} />
+        <Route path="loja" element={<Loja />} />
+        <Route path="loja/:id" element={<ProdutoGuia />} />
         <Route path="carrinho" element={<EmConstrucao titulo="Carrinho" />} />
         <Route path="encomendas" element={<EmConstrucao titulo="As minhas encomendas" />} />
         <Route path="chat" element={<EmConstrucao titulo="Chat" />} />
