@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { SessaoContext } from "./SessaoContext";
-import type { DadosVisita, Distincao } from "../types/visita";
+import type { DadosSatisfacao, DadosVisita, Distincao } from "../types/visita";
 import { mensagemDeErro } from "../api/cliente";
-import { enviarResposta, iniciarVisita, marcarPonto, verVisita } from "../api/visita";
+import { enviarAvaliacao, enviarResposta, iniciarVisita, marcarPonto, verVisita } from "../api/visita";
 
 // Guarda a visita (pontos vistos, respostas, pontuação, progresso e distinções).
 // As contas são todas da API: aqui só se pede e se mostra.
@@ -47,8 +47,18 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const marcarVisto = (idPonto: string) => comVisita(() => marcarPonto(idPonto));
   const responder = (idDesafio: string, opcao: number) => comVisita(() => enviarResposta(idDesafio, opcao));
 
+  // Avaliar não inicia a visita: só se avalia uma visita que já começou
+  async function avaliar(avaliacao: DadosSatisfacao) {
+    try {
+      await enviarAvaliacao(avaliacao);
+    } finally {
+      // Também se a API recusar: já havia avaliação (409) ou a visita expirou (401)
+      await recarregar();
+    }
+  }
+
   return (
-    <SessaoContext value={{ dados, aCarregar, erro, recarregar, iniciar, marcarVisto, responder }}>
+    <SessaoContext value={{ dados, aCarregar, erro, recarregar, iniciar, marcarVisto, responder, avaliar }}>
       {children}
     </SessaoContext>
   );

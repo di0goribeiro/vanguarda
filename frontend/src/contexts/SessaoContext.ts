@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { DadosVisita, Distincao } from "../types/visita";
+import type { DadosSatisfacao, DadosVisita, Distincao } from "../types/visita";
 
 // Sessão do visitante: partilhada por todas as páginas do guia.
 export interface SessaoValor {
@@ -11,6 +11,7 @@ export interface SessaoValor {
   // Os dois devolvem as distinções acabadas de ganhar. Lançam ErroApi se a API recusar.
   marcarVisto: (idPonto: string) => Promise<Distincao[]>;
   responder: (idDesafio: string, opcao: number) => Promise<Distincao[]>;
+  avaliar: (avaliacao: DadosSatisfacao) => Promise<void>; // lança ErroApi se já avaliou (409)
 }
 
 // Valor por defeito: só é usado se faltar o SessaoProvider
@@ -22,4 +23,5 @@ export const SessaoContext = createContext<SessaoValor>({
   iniciar: async () => {},
   marcarVisto: async () => [],
   responder: async () => [],
+  avaliar: async () => {},
 });

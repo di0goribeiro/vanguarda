@@ -1,4 +1,4 @@
-import type { DadosVisita, Distincao, Progresso, Resposta, Visita } from "../types/visita";
+import type { DadosSatisfacao, DadosVisita, Distincao, Progresso, Resposta, Satisfacao, Visita } from "../types/visita";
 import { api, ErroApi } from "./cliente";
 
 // Pedidos da visita (cookie "visita", sem conta).
@@ -23,6 +23,11 @@ export function enviarResposta(desafio: string, opcao: number) {
   return api.post<ComDistincoes>("/api/respostas", { desafio, opcao }, VISITANTE);
 }
 
+// Só uma avaliação por visita: a segunda dá 409
+export function enviarAvaliacao(avaliacao: DadosSatisfacao) {
+  return api.post<unknown>("/api/satisfacao", avaliacao, VISITANTE);
+}
+
 // Lê tudo da visita. Devolve null se ainda não foi iniciada ou se expirou (401).
 export async function verVisita(): Promise<DadosVisita | null> {
   try {
@@ -32,12 +37,13 @@ export async function verVisita(): Promise<DadosVisita | null> {
     throw err;
   }
 
-  // Os quatro pedidos ao mesmo tempo
-  const [visitas, respostas, progresso, distincoes] = await Promise.all([
+  // Os cinco pedidos ao mesmo tempo
+  const [visitas, respostas, progresso, distincoes, satisfacao] = await Promise.all([
     api.get<{ visitas: Visita[] }>("/api/visitas", VISITANTE),
     api.get<{ respostas: Resposta[]; pontuacao: number }>("/api/respostas", VISITANTE),
     api.get<{ progresso: Progresso[] }>("/api/visitas/progresso", VISITANTE),
     api.get<{ distincoes: Distincao[] }>("/api/distincoes", VISITANTE),
+    api.get<{ satisfacao: Satisfacao | null }>("/api/satisfacao/minha", VISITANTE),
   ]);
 
   return {
@@ -46,5 +52,6 @@ export async function verVisita(): Promise<DadosVisita | null> {
     pontuacao: respostas.pontuacao,
     progresso: progresso.progresso,
     distincoes: distincoes.distincoes,
+    satisfacao: satisfacao.satisfacao,
   };
 }

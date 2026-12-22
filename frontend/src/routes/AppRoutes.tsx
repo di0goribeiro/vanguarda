@@ -17,6 +17,7 @@ import PercursosGuia from "../pages/guia/Percursos";
 import PercursoGuia from "../pages/guia/Percurso";
 import DesafiosGuia from "../pages/guia/Desafios";
 import MinhaVisita from "../pages/guia/MinhaVisita";
+import Satisfacao from "../pages/guia/Satisfacao";
 import Salas from "../pages/backoffice/Salas";
 import Pontos from "../pages/backoffice/Pontos";
 import EditarPonto from "../pages/backoffice/EditarPonto";
@@ -51,7 +52,7 @@ export default function AppRoutes() {
         <Route path="chat" element={<EmConstrucao titulo="Chat" />} />
         <Route path="desafios" element={<DesafiosGuia />} />
         <Route path="visita" element={<MinhaVisita />} />
-        <Route path="satisfacao" element={<EmConstrucao titulo="Avaliar a visita" />} />
+        <Route path="satisfacao" element={<Satisfacao />} />
       </Route>
 
       {/* Backoffice: login e registo são públicos */}

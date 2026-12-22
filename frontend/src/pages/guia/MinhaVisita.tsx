@@ -33,7 +33,7 @@ export default function MinhaVisita() {
     );
   }
 
-  const { visitas, respostas, pontuacao, progresso, distincoes } = dados;
+  const { visitas, respostas, pontuacao, progresso, distincoes, satisfacao } = dados;
   const percursos = progresso.filter((p) => p.vistos > 0 || p.desafiosRespondidos > 0); // só os começados
 
   return (
@@ -93,7 +93,7 @@ export default function MinhaVisita() {
 
       <div className="linha">
         <Link className="botao" to="/guia/satisfacao">
-          Avaliar a visita
+          {satisfacao ? "Ver a minha avaliação" : "Avaliar a visita"}
         </Link>
         <Link className="botao secundario" to="/guia/encomendas">
           As minhas encomendas

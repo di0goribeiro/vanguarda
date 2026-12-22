@@ -20,11 +20,19 @@ const DESAFIOS = [
   { _id: "d2", ponto: "p2", pergunta: "O que dispara a besta?", opcoes: ["Virotes", "Balas"], pontuacao: 5, certa: 0 },
 ];
 
+interface Avaliacao {
+  global: number;
+  clareza: number;
+  comentario: string;
+}
+
 interface Opcoes {
   iniciada?: boolean;
   vistos?: string[]; // ids dos pontos já vistos
   respostas?: Record<string, number>; // id do desafio → opção já escolhida
   falhaMarcar?: number; // POST /api/visitas responde com este erro
+  avaliacao?: Avaliacao; // a visita já foi avaliada
+  semLigacao?: boolean; // POST /api/satisfacao falha sem resposta
   erroSessao?: boolean; // GET /api/sessoes/atual responde 500
 }
 
@@ -34,6 +42,7 @@ function apiFalsa(opcoes: Opcoes = {}) {
     iniciada: opcoes.iniciada ?? false,
     vistos: [...(opcoes.vistos ?? [])],
     respostas: { ...opcoes.respostas } as Record<string, number>,
+    avaliacao: opcoes.avaliacao ?? null,
   };
 
   const json = (status: number, corpo: object) => new Response(JSON.stringify(corpo), { status });
@@ -69,7 +78,7 @@ function apiFalsa(opcoes: Opcoes = {}) {
     if (pathname === "/api/sessoes/atual" && opcoes.erroSessao) return json(500, { erro: "Erro interno do servidor" });
 
     // Rotas do visitante: sem visita iniciada, 401
-    if (["/api/sessoes/atual", "/api/visitas", "/api/visitas/progresso", "/api/respostas", "/api/distincoes"].includes(pathname)) {
+    if (["/api/sessoes/atual", "/api/visitas", "/api/visitas/progresso", "/api/respostas", "/api/distincoes", "/api/satisfacao", "/api/satisfacao/minha"].includes(pathname)) {
       if (!estado.iniciada) return json(401, { erro: "Visita não iniciada ou expirada. Inicia a visita." });
     }
     if (pathname === "/api/sessoes/atual") return json(200, { sessao: {} });
@@ -99,6 +108,14 @@ function apiFalsa(opcoes: Opcoes = {}) {
       return json(200, { progresso: [item] });
     }
     if (pathname === "/api/distincoes") return json(200, { distincoes: distincoes() });
+
+    if (metodo === "POST" && pathname === "/api/satisfacao") {
+      if (opcoes.semLigacao) throw new TypeError("Failed to fetch");
+      if (estado.avaliacao) return json(409, { erro: "Já avaliaste esta visita. Só podes responder uma vez." });
+      estado.avaliacao = corpo;
+      return json(201, { mensagem: "Obrigado pela tua avaliação.", satisfacao: corpo });
+    }
+    if (pathname === "/api/satisfacao/minha") return json(200, { satisfacao: estado.avaliacao });
 
     // Conteúdos públicos
     if (pathname === "/api/desafios") {
@@ -387,5 +404,83 @@ describe("Guia: a minha visita (RF24)", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Erro interno do servidor");
     expect(await botao("Tentar outra vez")).toBeInTheDocument();
+  });
+});
+
+describe("Guia: avaliar a visita (RF25)", () => {
+  // Escolhe um valor numa das escalas
+  async function escolher(escala: RegExp, valor: string) {
+    const grupo = await screen.findByRole("group", { name: escala });
+    fireEvent.click(within(grupo).getByRole("radio", { name: valor }));
+  }
+
+  it("abre a partir do resumo; Enviar só funciona com as duas classificações", async () => {
+    apiFalsa({ iniciada: true });
+    abrir("/guia/visita");
+    fireEvent.click(await screen.findByRole("link", { name: "Avaliar a visita" }));
+
+    expect(await titulo1("Como correu a visita?")).toBeInTheDocument();
+    expect(await botao("Enviar avaliação")).toBeDisabled();
+    await escolher(/Classificação global/, "5");
+    expect(await botao("Enviar avaliação")).toBeDisabled();
+    await escolher(/Clareza/, "4");
+    expect(await botao("Enviar avaliação")).toBeEnabled();
+  });
+
+  it("envia as classificações e o comentário e agradece", async () => {
+    const api = apiFalsa({ iniciada: true });
+    abrir("/guia/satisfacao");
+    await escolher(/Classificação global/, "5");
+    await escolher(/Clareza/, "4");
+    fireEvent.change(screen.getByLabelText("Comentário (opcional)"), { target: { value: "Gostei das armaduras." } });
+    fireEvent.click(await botao("Enviar avaliação"));
+
+    expect(await titulo1("Obrigado pela tua avaliação!")).toBeInTheDocument();
+    expect(screen.getByText("5 de 5")).toBeInTheDocument();
+    expect(screen.getByText("4 de 5")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar avaliação" })).not.toBeInTheDocument();
+    expect(api.estado.avaliacao).toEqual({ global: 5, clareza: 4, comentario: "Gostei das armaduras." });
+  });
+
+  it("visita já avaliada: mostra a avaliação em vez do formulário", async () => {
+    apiFalsa({ iniciada: true, avaliacao: { global: 3, clareza: 2, comentario: "" } });
+    abrir("/guia/visita");
+    fireEvent.click(await screen.findByRole("link", { name: "Ver a minha avaliação" }));
+
+    expect(await screen.findByText("3 de 5")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar avaliação" })).not.toBeInTheDocument();
+  });
+
+  it("409 (avaliou noutro separador): explica e mostra a primeira avaliação", async () => {
+    const api = apiFalsa({ iniciada: true });
+    abrir("/guia/satisfacao");
+    await escolher(/Classificação global/, "5");
+    await escolher(/Clareza/, "5");
+    api.estado.avaliacao = { global: 1, clareza: 2, comentario: "" }; // enviada noutro separador
+    fireEvent.click(await botao("Enviar avaliação"));
+
+    expect(await screen.findByText(/Já avaliaste esta visita/)).toBeInTheDocument();
+    expect(screen.getByText("1 de 5")).toBeInTheDocument();
+  });
+
+  it("sem ligação: mostra o erro e não perde o que foi escrito", async () => {
+    apiFalsa({ iniciada: true, semLigacao: true });
+    abrir("/guia/satisfacao");
+    await escolher(/Classificação global/, "5");
+    await escolher(/Clareza/, "4");
+    fireEvent.change(screen.getByLabelText("Comentário (opcional)"), { target: { value: "Bom museu." } });
+    fireEvent.click(await botao("Enviar avaliação"));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível ligar ao servidor");
+    expect(screen.getByLabelText("Comentário (opcional)")).toHaveValue("Bom museu.");
+  });
+
+  it("sem visita iniciada não mostra o formulário", async () => {
+    apiFalsa();
+    abrir("/guia/satisfacao");
+
+    expect(await screen.findByText(/Não tens nenhuma visita a decorrer/)).toBeInTheDocument();
+    expect(await botao("Iniciar visita")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar avaliação" })).not.toBeInTheDocument();
   });
 });
