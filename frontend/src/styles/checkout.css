@@ -1,0 +1,60 @@
+/* ---------- Checkout (T51) ---------- */
+/* A grelha, o resumo e o total vêm de carrinho.css */
+
+/* 1. Carrinho  2. Dados  3. Pagamento */
+.passos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+/* Produtos da encomenda */
+.checkout-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* O nome ocupa o espaço que sobra e o preço fica sempre à direita */
+.checkout-itens .linha {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.checkout-itens .linha span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.checkout-itens .linha span:last-child {
+  white-space: nowrap;
+}
+
+.checkout-itens .erro-campo {
+  font-size: 13px;
+}
+
+.encomenda-criada {
+  overflow-wrap: anywhere;
+}
+
+/* PC */
+@media (min-width: 1024px) {
+  .checkout-form {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .carrinho-resumo.encomenda-criada {
+    width: 100%;
+    max-width: 560px;
+  }
+}
