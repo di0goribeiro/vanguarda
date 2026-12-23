@@ -257,9 +257,14 @@ function EncomendaConfirmada({ encomenda }: { encomenda: Encomenda }) {
         </p>
       </section>
 
-      <Link className="botao" to="/guia/loja">
-        Voltar à loja
-      </Link>
+      <div className="linha">
+        <Link className="botao" to="/guia/encomendas">
+          Ver as minhas encomendas
+        </Link>
+        <Link className="botao secundario" to="/guia/loja">
+          Voltar à loja
+        </Link>
+      </div>
     </section>
   );
 }

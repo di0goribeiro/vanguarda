@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { criar, listar, mudarEstado, pagar } from "../controllers/encomendaController.js";
+import { criar, listar, minhas, mudarEstado, pagar } from "../controllers/encomendaController.js";
 import { requireAuth, requireRole } from "../middlewares/auth.js";
 import { requireVisitante } from "../middlewares/visitante.js";
 import { validate } from "../middlewares/validate.js";
@@ -166,6 +166,43 @@ router.post("/", requireVisitante, validate(encomendaSchema), criar);
  *                   mensagem: Só há 1 unidade de "Mini elmo" em stock. Ajusta a quantidade.
  */
 router.post("/:id/pagamento", requireVisitante, validate(pagamentoSchema), pagar);
+
+/**
+ * @swagger
+ * /api/encomendas/minhas:
+ *   get:
+ *     summary: Consultar as encomendas da minha visita
+ *     description: >
+ *       Devolve só as encomendas da visita atual (cookie), da mais recente para a mais antiga.
+ *       Inclui a que ainda está pendente de pagamento, se houver.
+ *     tags: [Encomendas]
+ *     security:
+ *       - visitaAuth: []
+ *     responses:
+ *       200:
+ *         description: Encomendas da visita (lista vazia se ainda não houver)
+ *         content:
+ *           application/json:
+ *             example:
+ *               encomendas:
+ *                 - _id: 6763c0f1a2b3c4d5e6f71101
+ *                   nome: Ana Silva
+ *                   email: ana@example.com
+ *                   itens:
+ *                     - { produto: 6763c0f1a2b3c4d5e6f71001, nome: Mini espada longa, precoUnit: 24.9, qtd: 2 }
+ *                   total: 49.8
+ *                   estado: pronta
+ *                   pagamento: { metodo: mbway, simulado: true }
+ *                   criadaEm: 2026-12-22T20:00:00.000Z
+ *       401:
+ *         description: Sem visita iniciada, ou já expirou
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Visita não iniciada ou expirada. Inicia a visita.
+ */
+router.get("/minhas", requireVisitante, minhas);
+
 /**
  * @swagger
  * /api/encomendas:

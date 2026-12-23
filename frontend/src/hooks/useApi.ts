@@ -12,7 +12,8 @@ interface Resultado<T> {
 // Lê dados da API (GET) quando a página abre ou quando o url muda.
 // Devolve os dados, se está a carregar, o erro para mostrar, o código HTTP
 // (ex.: 404 = ainda não existe) e uma função para tentar outra vez.
-export function useApi<T>(url: string) {
+// avisarSessao: false → um 401 é a visita que acabou, não a sessão do backoffice.
+export function useApi<T>(url: string, avisarSessao = true) {
   const [versao, setVersao] = useState(0);
   const [resultado, setResultado] = useState<Resultado<T> | null>(null);
   const chave = `${url}#${versao}`;
@@ -22,7 +23,7 @@ export function useApi<T>(url: string) {
     const controlo = new AbortController();
 
     api
-      .get<T>(url, { signal: controlo.signal })
+      .get<T>(url, { signal: controlo.signal, avisarSessao })
       .then((dados) => setResultado({ chave, dados, erro: "", status: 200 }))
       .catch((err) => {
         if (controlo.signal.aborted) return;
@@ -31,7 +32,7 @@ export function useApi<T>(url: string) {
       });
 
     return () => controlo.abort();
-  }, [url, chave]);
+  }, [url, chave, avisarSessao]);
 
   // Enquanto o resultado não for deste pedido, está a carregar
   const aCarregar = resultado?.chave !== chave;

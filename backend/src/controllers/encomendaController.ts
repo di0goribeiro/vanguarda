@@ -143,6 +143,17 @@ export async function pagar(req: Request, res: Response, next: NextFunction): Pr
   }
 }
 
+// GET /api/encomendas/minhas (visitante): só as encomendas desta visita, da mais recente para a mais antiga.
+// A visita vem do cookie e nunca do pedido, por isso não dá para pedir as de outra pessoa.
+export async function minhas(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const encomendas = await Encomenda.find({ sessao: req.sessao?.id }).sort("-criadaEm").select("-sessao");
+    res.json({ encomendas });
+  } catch (err) {
+    next(err);
+  }
+}
+
 // GET /api/encomendas (Gestor+): encomendas pagas, com paginação, pesquisa, filtros e ordenação.
 // Os filtros juntam-se: uma encomenda só aparece se cumprir todos.
 export async function listar(_req: Request, res: Response, next: NextFunction): Promise<void> {
