@@ -1,8 +1,9 @@
 import { Router } from "express";
-import { criar, pagar } from "../controllers/encomendaController.js";
+import { criar, listar, mudarEstado, pagar } from "../controllers/encomendaController.js";
+import { requireAuth, requireRole } from "../middlewares/auth.js";
 import { requireVisitante } from "../middlewares/visitante.js";
 import { validate } from "../middlewares/validate.js";
-import { encomendaSchema, pagamentoSchema } from "../validators/encomendaSchemas.js";
+import { encomendaSchema, estadoEncomendaSchema, listarEncomendasSchema, pagamentoSchema } from "../validators/encomendaSchemas.js";
 
 const router = Router();
 
@@ -165,5 +166,129 @@ router.post("/", requireVisitante, validate(encomendaSchema), criar);
  *                   mensagem: Só há 1 unidade de "Mini elmo" em stock. Ajusta a quantidade.
  */
 router.post("/:id/pagamento", requireVisitante, validate(pagamentoSchema), pagar);
+/**
+ * @swagger
+ * /api/encomendas:
+ *   get:
+ *     summary: Consultar as encomendas (Gestor+)
+ *     description: >
+ *       Só mostra encomendas pagas (as pendentes ficam de fora). Os filtros podem ser combinados.
+ *       A pesquisa procura no nome, no email e no número da encomenda (os últimos 6 caracteres do id).
+ *     tags: [Encomendas]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - $ref: "#/components/parameters/page"
+ *       - $ref: "#/components/parameters/limit"
+ *       - $ref: "#/components/parameters/q"
+ *       - in: query
+ *         name: sort
+ *         schema:
+ *           type: string
+ *           enum: [criadaEm, -criadaEm, total, -total]
+ *         description: "Ordenação (o - é decrescente). Sem sort: -criadaEm (mais recentes primeiro)"
+ *       - in: query
+ *         name: de
+ *         schema: { type: string, format: date }
+ *         description: Desde este dia (AAAA-MM-DD)
+ *       - in: query
+ *         name: ate
+ *         schema: { type: string, format: date }
+ *         description: Até ao fim deste dia (AAAA-MM-DD)
+ *       - in: query
+ *         name: estado
+ *         schema: { type: string, enum: [confirmada, pronta, entregue] }
+ *         description: Só encomendas neste estado
+ *     responses:
+ *       200:
+ *         description: Uma página de encomendas
+ *         content:
+ *           application/json:
+ *             example:
+ *               encomendas:
+ *                 - _id: 6763c0f1a2b3c4d5e6f71101
+ *                   nome: Ana Silva
+ *                   email: ana@example.com
+ *                   itens:
+ *                     - { produto: 6763c0f1a2b3c4d5e6f71001, nome: Mini espada longa, precoUnit: 24.9, qtd: 2 }
+ *                   total: 49.8
+ *                   estado: confirmada
+ *                   pagamento: { metodo: mbway, simulado: true }
+ *                   criadaEm: 2026-12-22T20:00:00.000Z
+ *               total: 1
+ *               pagina: 1
+ *               limite: 10
+ *               totalPaginas: 1
+ *       400:
+ *         description: Parâmetros inválidos
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Dados inválidos.
+ *               erros: [{ campo: ate, mensagem: A data final não pode ser antes da inicial. }]
+ *       401: { description: Sem sessão }
+ *       403: { description: "Utilizador ou visitante: sem permissão" }
+ */
+router.get("/", requireAuth, requireRole("gestor", "admin"), validate(listarEncomendasSchema, "query"), listar);
+
+/**
+ * @swagger
+ * /api/encomendas/{id}/estado:
+ *   patch:
+ *     summary: Mudar o estado de uma encomenda (Gestor+)
+ *     description: "Só avança um passo de cada vez: confirmada → pronta → entregue. Não volta atrás."
+ *     tags: [Encomendas]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *         description: Id da encomenda
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [estado]
+ *             properties:
+ *               estado: { type: string, enum: [pronta, entregue], example: pronta }
+ *     responses:
+ *       200:
+ *         description: Estado atualizado
+ *         content:
+ *           application/json:
+ *             example:
+ *               mensagem: Estado da encomenda atualizado.
+ *               encomenda:
+ *                 _id: 6763c0f1a2b3c4d5e6f71101
+ *                 nome: Ana Silva
+ *                 email: ana@example.com
+ *                 itens:
+ *                   - { produto: 6763c0f1a2b3c4d5e6f71001, nome: Mini espada longa, precoUnit: 24.9, qtd: 2 }
+ *                 total: 49.8
+ *                 estado: pronta
+ *                 pagamento: { metodo: mbway, simulado: true }
+ *                 criadaEm: 2026-12-22T20:00:00.000Z
+ *       400:
+ *         description: Estado inválido
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Dados inválidos.
+ *               erros: [{ campo: estado, mensagem: O novo estado tem de ser pronta ou entregue. }]
+ *       401: { description: Sem sessão }
+ *       403: { description: "Utilizador ou visitante: sem permissão" }
+ *       404: { description: A encomenda não existe }
+ *       409:
+ *         description: A encomenda não está no estado anterior ao pedido
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: "A encomenda está confirmada: não pode passar a entregue."
+ */
+router.patch("/:id/estado", requireAuth, requireRole("gestor", "admin"), validate(estadoEncomendaSchema), mudarEstado);
 
 export default router;

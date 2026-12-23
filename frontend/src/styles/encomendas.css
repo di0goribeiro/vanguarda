@@ -1,0 +1,15 @@
+/* ---------- Encomendas no backoffice (T53) ---------- */
+/* A tabela, os filtros, as etiquetas e a paginação vêm de listas.css */
+
+/* O botão sempre numa só linha */
+.tabela .encomenda-mudar {
+  white-space: nowrap;
+}
+
+/* Lista dos artigos dentro da célula, sem as bolinhas */
+.encomenda-artigos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 160px;
+}

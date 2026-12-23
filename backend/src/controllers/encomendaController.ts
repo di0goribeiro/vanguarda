@@ -1,10 +1,12 @@
 import type { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
+import type { QueryFilter } from "mongoose";
 import Encomenda from "../models/Encomenda.js";
-import type { IItemEncomenda } from "../models/Encomenda.js";
+import type { IEncomenda, IItemEncomenda } from "../models/Encomenda.js";
 import Produto from "../models/Produto.js";
 import type { IProduto } from "../models/Produto.js";
-import type { DadosEncomenda, DadosPagamento } from "../validators/encomendaSchemas.js";
+import { escaparRegex, paginar } from "../utils/listagem.js";
+import type { DadosEncomenda, DadosEstado, DadosPagamento, ListarEncomendasQuery } from "../validators/encomendaSchemas.js";
 
 // Soma em cêntimos, porque em JavaScript 0.1 + 0.2 dá 0.30000000000000004
 function calcularTotal(itens: IItemEncomenda[]) {
@@ -137,6 +139,82 @@ export async function pagar(req: Request, res: Response, next: NextFunction): Pr
       res.status(409).json({ erro: "O stock mudou entretanto. Nada foi pago: corrige o carrinho.", erros: err.erros });
       return;
     }
+    next(err);
+  }
+}
+
+// GET /api/encomendas (Gestor+): encomendas pagas, com paginação, pesquisa, filtros e ordenação.
+// Os filtros juntam-se: uma encomenda só aparece se cumprir todos.
+export async function listar(_req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { page, limit, q, sort, de, ate, estado } = res.locals.query as ListarEncomendasQuery;
+
+    // Sem filtro de estado mostra todas, menos as pendentes (ainda não foram pagas)
+    const filtro: QueryFilter<IEncomenda> = { estado: estado ?? { $ne: "pendente" } };
+
+    if (q) {
+      const texto = { $regex: escaparRegex(q), $options: "i" }; // "i" = não liga a maiúsculas
+      filtro.$or = [
+        { nome: texto },
+        { email: texto },
+        // O número da encomenda são os últimos 6 caracteres do id
+        { $expr: { $eq: [{ $substrCP: [{ $toString: "$_id" }, 18, 6] }, q.toLowerCase()] } },
+      ];
+    }
+
+    // Do início do dia "de" até ao fim do dia "ate"
+    const datas: { $gte?: Date; $lte?: Date } = {};
+    if (de) datas.$gte = new Date(`${de}T00:00:00.000Z`);
+    if (ate) datas.$lte = new Date(`${ate}T23:59:59.999Z`);
+    if (de || ate) filtro.criadaEm = datas;
+
+    const { itens, ...paginas } = await paginar(Encomenda, filtro, {
+      page,
+      limit,
+      sort: sort ?? "-criadaEm",
+      select: "-sessao", // a equipa não precisa do id da visita
+    });
+
+    res.json({ encomendas: itens, ...paginas });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// O estado em que a encomenda tem de estar para poder passar ao novo
+const ESTADO_ANTERIOR = { pronta: "confirmada", entregue: "pronta" } as const;
+
+// PATCH /api/encomendas/:id/estado (Gestor+): confirmada → pronta → entregue, sem saltar nem voltar atrás
+export async function mudarEstado(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const id = req.params.id;
+    const { estado } = req.body as DadosEstado;
+
+    if (!mongoose.isValidObjectId(id)) {
+      res.status(404).json({ erro: "Encomenda não encontrada." });
+      return;
+    }
+
+    // Procura e muda numa só operação: se dois gestores carregarem ao mesmo tempo, só um consegue
+    const encomenda = await Encomenda.findOneAndUpdate(
+      { _id: id, estado: ESTADO_ANTERIOR[estado] },
+      { estado },
+      { returnDocument: "after" }
+    ).select("-sessao");
+
+    if (encomenda) {
+      res.json({ mensagem: "Estado da encomenda atualizado.", encomenda });
+      return;
+    }
+
+    // Não mudou: ou não existe, ou não está no estado certo
+    const atual = await Encomenda.findById(id);
+    if (!atual) {
+      res.status(404).json({ erro: "Encomenda não encontrada." });
+      return;
+    }
+    res.status(409).json({ erro: `A encomenda está ${atual.estado}: não pode passar a ${estado}.` });
+  } catch (err) {
     next(err);
   }
 }
