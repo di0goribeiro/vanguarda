@@ -114,7 +114,7 @@ cd backend && npm test
 cd frontend && npm test
 ```
 
-Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação (incluindo o login por QR Code) e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto, as encomendas (quantidades, stock e preços), as ligações em tempo real (só com sessão válida), o chat (histórico, permissões e entrega das mensagens) e os avisos de encomendas (quem os recebe e quando).
+Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação (incluindo o login por QR Code) e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto, as encomendas (quantidades, stock e preços), as ligações em tempo real (só com sessão válida), o chat (histórico, permissões e entrega das mensagens), os avisos de encomendas (quem os recebe e quando) e o dashboard (totais, filtro de datas e agrupamento).
 
 ## 🔑 Login por QR Code
 
@@ -167,6 +167,14 @@ Ecrãs: `/guia/chat` para o visitante e `/backoffice/chat` para a equipa. Em qua
 
 Os dois aparecem como toast com o botão "Abrir", e a lista de encomendas que estiver aberta atualiza-se sozinha.
 
+## 📊 Dashboard
+
+| Pedido | Quem | O que faz |
+| --- | --- | --- |
+| `GET /api/dashboard` | Gestores e Administradores | Totais, média de satisfação e dados do gráfico |
+
+Parâmetros opcionais: `de` e `ate` (AAAA-MM-DD) e `agrupar` (`dia`, `semana` ou `mes`). O filtro de datas é aplicado a todos os valores. As encomendas pendentes não contam.
+
 ## ☁️ Deploy
 
 | Parte | Onde | Configuração |
@@ -214,7 +222,8 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Chat de apoio: ecrãs do guia e do backoffice, com toasts
 - [x] Avisos em tempo real: encomenda nova (Gestor e Administrador) e encomenda pronta (visitante)
 - [x] Login por QR Code (gerar no perfil e ler com a câmara no login)
-- [ ] Dashboards
+- [x] API do dashboard (totais, filtro de datas, gráfico por dia, semana ou mês e média de satisfação)
+- [ ] Backoffice: dashboard com gráfico
 - [ ] Testes, relatório e entrega
 
 ## ✍️ Autor
