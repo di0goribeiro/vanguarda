@@ -154,12 +154,13 @@ function Pagamento({ encomenda, precoMudou, aoPagar }: PagamentoProps) {
   const { recarregar } = useSessao();
   const { enviar, aEnviar, erro, erros } = useEnvio();
   const [metodo, setMetodo] = useState<MetodoPagamento>("cartao");
+  const [telemovel, setTelemovel] = useState("");
 
   async function aoSubmeter(evento: SubmitEvent<HTMLFormElement>) {
     evento.preventDefault();
 
     const pago = await enviar(async () => {
-      const paga = await pagarEncomenda(encomenda._id, metodo);
+      const paga = await pagarEncomenda(encomenda._id, metodo, metodo === "mbway" ? telemovel : undefined);
       esvaziar(); // só aqui: se o pagamento falhar, o carrinho fica como estava
       aoPagar(paga);
     });
@@ -177,7 +178,7 @@ function Pagamento({ encomenda, precoMudou, aoPagar }: PagamentoProps) {
       <Passos atual={3} />
 
       <div className="carrinho-grelha">
-        <form className="cartao formulario checkout-form" onSubmit={aoSubmeter}>
+        <form className="cartao formulario checkout-form" onSubmit={aoSubmeter} noValidate>
           <fieldset className="metodos">
             <legend>Pagamento simulado</legend>
             {METODOS_PAGAMENTO.map(({ valor, texto }) => (
@@ -193,6 +194,20 @@ function Pagamento({ encomenda, precoMudou, aoPagar }: PagamentoProps) {
               </label>
             ))}
           </fieldset>
+          {metodo === "mbway" && (
+            <Campo
+              rotulo="Telemóvel"
+              type="tel"
+              autoComplete="tel"
+              required
+              maxLength={20}
+              placeholder="912 345 678"
+              ajuda="Coloque um número válido português"
+              value={telemovel}
+              onChange={(e) => setTelemovel(e.target.value)}
+              erro={erros.telemovel}
+            />
+          )}
           <p className="mut">Nenhum valor é cobrado. Serve só para demonstração.</p>
           <Mensagem tipo="erro" texto={erro} />
           <button type="submit" className="botao largo" disabled={aEnviar}>

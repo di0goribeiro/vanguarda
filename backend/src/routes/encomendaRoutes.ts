@@ -89,7 +89,7 @@ router.post("/", requireVisitante, validate(encomendaSchema), criar);
  *   post:
  *     summary: Pagar uma encomenda (pagamento simulado)
  *     description: >
- *       Não é cobrado nada nem são pedidos dados de pagamento.
+ *       Não é cobrado nada. No MB Way é obrigatório um telemóvel português, que é validado mas não é guardado.
  *       Numa só transação, desconta o stock de todos os produtos e passa a encomenda a confirmada.
  *       Se faltar stock de um produto, nada é alterado.
  *       Pagar outra vez uma encomenda já paga devolve-a como está, sem descontar mais stock.
@@ -111,6 +111,10 @@ router.post("/", requireVisitante, validate(encomendaSchema), criar);
  *             required: [metodo]
  *             properties:
  *               metodo: { type: string, enum: [cartao, mbway], example: mbway }
+ *               telemovel:
+ *                 type: string
+ *                 example: "912345678"
+ *                 description: Obrigatório no MB Way. 9 algarismos, começado por 91, 92, 93 ou 96 (aceita espaços e +351)
  *     responses:
  *       200:
  *         description: Encomenda confirmada e stock descontado
@@ -130,13 +134,14 @@ router.post("/", requireVisitante, validate(encomendaSchema), criar);
  *                 pagamento: { metodo: mbway, simulado: true }
  *                 criadaEm: 2026-12-22T20:00:00.000Z
  *       400:
- *         description: Método de pagamento inválido
+ *         description: Método ou telemóvel inválido
  *         content:
  *           application/json:
  *             example:
  *               erro: Dados inválidos.
  *               erros:
- *                 - { campo: metodo, mensagem: Escolhe cartão ou MB Way. }
+ *                 - campo: telemovel
+ *                   mensagem: "Indica um telemóvel português: 9 algarismos, começado por 91, 92, 93 ou 96."
  *       401:
  *         description: Sem visita iniciada, ou já expirou
  *         content:

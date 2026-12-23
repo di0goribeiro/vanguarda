@@ -96,14 +96,48 @@ describe("Pagamento simulado (T52)", () => {
     apiFalsa({ status: 200, corpo: { encomenda: PAGA } });
     await irAteAoPagamento();
     fireEvent.click(screen.getByLabelText("MB Way (simulação)"));
+    fireEvent.change(screen.getByLabelText("Telemóvel"), { target: { value: "912 345 678" } });
     pagar();
 
     expect(await screen.findByText("Encomenda n.º F71101 confirmada")).toBeInTheDocument();
     expect(screen.getByText("MB Way (simulação)")).toBeInTheDocument();
     expect(screen.getByText("49,80 €")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pagar e confirmar" })).not.toBeInTheDocument();
-    expect(pagamentos).toEqual([{ url: `/api/encomendas/${ENCOMENDA._id}/pagamento`, corpo: { metodo: "mbway" } }]);
+    expect(pagamentos).toEqual([
+      { url: `/api/encomendas/${ENCOMENDA._id}/pagamento`, corpo: { metodo: "mbway", telemovel: "912 345 678" } },
+    ]);
     expect(itensGuardados()).toEqual([]);
+  });
+
+  it("o telemóvel só aparece no MB Way e não é enviado com o cartão", async () => {
+    apiFalsa({ status: 200, corpo: { encomenda: PAGA } });
+    await irAteAoPagamento();
+    expect(screen.queryByLabelText("Telemóvel")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("MB Way (simulação)"));
+    fireEvent.change(screen.getByLabelText("Telemóvel"), { target: { value: "912345678" } });
+    fireEvent.click(screen.getByLabelText("Cartão (simulação)"));
+    expect(screen.queryByLabelText("Telemóvel")).not.toBeInTheDocument();
+    pagar();
+
+    await screen.findByText("Encomenda n.º F71101 confirmada");
+    expect(pagamentos[0].corpo).toEqual({ metodo: "cartao" });
+  });
+
+  it("telemóvel inválido: o erro aparece no campo e o carrinho fica como estava", async () => {
+    const mensagem = "Indica um telemóvel português: 9 algarismos, começado por 91, 92, 93 ou 96.";
+    apiFalsa({
+      status: 400,
+      corpo: { erro: "Dados inválidos.", erros: [{ campo: "telemovel", mensagem }] },
+    });
+    await irAteAoPagamento();
+    fireEvent.click(screen.getByLabelText("MB Way (simulação)"));
+    fireEvent.change(screen.getByLabelText("Telemóvel"), { target: { value: "123" } });
+    pagar();
+
+    expect(await screen.findByText(mensagem)).toBeInTheDocument();
+    expect(screen.getByLabelText("Telemóvel")).toHaveAttribute("aria-invalid", "true");
+    expect(itensGuardados()).toHaveLength(1);
   });
 
   it("sem stock: mostra o erro no produto e o carrinho fica como estava", async () => {

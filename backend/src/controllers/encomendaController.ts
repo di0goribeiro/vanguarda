@@ -83,6 +83,8 @@ export async function pagar(req: Request, res: Response, next: NextFunction): Pr
   try {
     const id = req.params.id;
     const sessao = req.sessao?.id;
+
+    // O telemóvel do MB Way já foi validado na rota. Não é guardado, porque o pagamento é simulado.
     const { metodo } = req.body as DadosPagamento;
 
     if (!mongoose.isValidObjectId(id)) {

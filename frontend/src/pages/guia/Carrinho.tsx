@@ -97,7 +97,6 @@ export default function Carrinho() {
             <h2>Total</h2>
             <b className="carrinho-total">{total}</b>
           </div>
-          <p className="mut">O preço e o stock são confirmados pelo servidor antes de criar a encomenda.</p>
           <Link className="botao largo" to="/guia/checkout">
             Continuar
           </Link>

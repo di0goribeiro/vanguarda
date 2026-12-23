@@ -33,7 +33,7 @@ async function encomendar(itens: { produto: string; qtd: number }[], cookieVisit
   return res.body.encomenda._id;
 }
 
-function pagar(id: string, cookieVisita = cookie, dados: object = { metodo: "mbway" }) {
+function pagar(id: string, cookieVisita = cookie, dados: object = { metodo: "mbway", telemovel: "912345678" }) {
   return request(app).post(`/api/encomendas/${id}/pagamento`).set("Cookie", cookieVisita).send(dados);
 }
 
@@ -174,6 +174,45 @@ describe("Validação e permissões", () => {
     expect(res.status).toBe(400);
     expect(res.body.erros[0]).toEqual({ campo: "metodo", mensagem: "Escolhe cartão ou MB Way." });
     expect(await stockDe(espada)).toBe(10);
+  });
+
+  it.each(["912345678", "92 123 45 67", "931234567", "+351 961 234 567"])(
+    "MB Way com telemóvel português (%s): 200 e o número não é guardado",
+    async (telemovel) => {
+      const id = await encomendar([{ produto: espada, qtd: 1 }]);
+
+      const res = await pagar(id, cookie, { metodo: "mbway", telemovel });
+
+      expect(res.status).toBe(200);
+      const guardada = await Encomenda.findById(id).lean();
+      expect(guardada?.pagamento).toEqual({ metodo: "mbway", simulado: true });
+    }
+  );
+
+  it.each([
+    undefined, // não foi enviado
+    "",
+    "91234567", // 8 algarismos
+    "9123456789", // 10 algarismos
+    "941234567", // começa por 94
+    "222345678", // telefone fixo
+    "+34912345678", // Espanha
+    "91234567a",
+    912345678, // número em vez de texto
+  ])("MB Way com telemóvel inválido (%j): 400 e não desconta o stock", async (telemovel) => {
+    const id = await encomendar([{ produto: espada, qtd: 1 }]);
+
+    const res = await pagar(id, cookie, { metodo: "mbway", telemovel });
+
+    expect(res.status).toBe(400);
+    expect(res.body.erros[0].campo).toBe("telemovel");
+    expect(await stockDe(espada)).toBe(10);
+  });
+
+  it("com cartão não é preciso telemóvel: 200", async () => {
+    const id = await encomendar([{ produto: espada, qtd: 1 }]);
+
+    expect((await pagar(id, cookie, { metodo: "cartao" })).status).toBe(200);
   });
 
   it("a encomenda de outra visita: 404 e fica por pagar", async () => {

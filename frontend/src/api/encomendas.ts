@@ -10,11 +10,12 @@ export async function criarEncomenda(dados: DadosEncomenda): Promise<Encomenda> 
   return resposta.encomenda;
 }
 
-// Pagamento simulado: a API desconta o stock e devolve a encomenda confirmada
-export async function pagarEncomenda(id: string, metodo: MetodoPagamento): Promise<Encomenda> {
+// Pagamento simulado: a API desconta o stock e devolve a encomenda confirmada.
+// O telemóvel só é preciso no MB Way (sem ele, o campo não vai no pedido).
+export async function pagarEncomenda(id: string, metodo: MetodoPagamento, telemovel?: string): Promise<Encomenda> {
   const resposta = await api.post<{ encomenda: Encomenda }>(
     `/api/encomendas/${id}/pagamento`,
-    { metodo },
+    { metodo, telemovel },
     { avisarSessao: false },
   );
   return resposta.encomenda;
