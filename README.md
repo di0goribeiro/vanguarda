@@ -113,6 +113,8 @@ cd backend && npm test
 cd frontend && npm test
 ```
 
+Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto e as encomendas (quantidades, stock e preços).
+
 ## ☁️ Deploy
 
 | Parte | Onde | Configuração |
@@ -154,6 +156,7 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Pagamento simulado (stock descontado numa transação, nunca vende acima do que há)
 - [x] Backoffice: encomendas (pesquisa, filtros por data e estado, confirmada → pronta → entregue)
 - [x] Guia: as minhas encomendas (só as da própria visita, com o estado)
+- [x] Testes da API: encomendas, stock e preços
 - [ ] Chat e dashboards
 - [ ] Testes, relatório e entrega
 
