@@ -18,6 +18,7 @@ const config = {
   // Sessão de visitante (sem conta): cookie próprio, válido 12 horas
   cookieVisitante: "visita",
   sessaoVisitanteSegundos: 12 * 60 * 60,
+  qrLoginSegundos: 60, // validade do QR Code de login
   maxUploadMB: 5,
   // Quantos proxies estão à frente da API. No PC = 0; no Render com a Vercel à frente, ver o guia de deploy.
   trustProxy: Number.parseInt(process.env.TRUST_PROXY ?? "0", 10) || 0,

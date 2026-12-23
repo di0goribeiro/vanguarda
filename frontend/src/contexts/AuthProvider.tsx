@@ -2,7 +2,7 @@ import { startTransition, useCallback, useEffect, useState, type ReactNode } fro
 import { useNavigate } from "react-router";
 import { AuthContext } from "./AuthContext";
 import type { User } from "../types/user";
-import { pedirLogin, pedirLogout, verSessao } from "../api/auth";
+import { pedirLogin, pedirLoginQr, pedirLogout, verSessao } from "../api/auth";
 import { MENSAGEM_SESSAO_EXPIRADA, quandoSessaoExpirar } from "../api/cliente";
 
 // Fica dentro do BrowserRouter (App.tsx) para poder mudar de página
@@ -45,6 +45,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(dados.user);
   }
 
+  async function entrarComQr(token: string) {
+    const dados = await pedirLoginQr(token);
+    setUser(dados.user);
+  }
+
   async function sair() {
     try {
       await pedirLogout();
@@ -55,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext value={{ user, aCarregar, entrar, sair, terminarSessao, atualizarUser: setUser }}>
+    <AuthContext value={{ user, aCarregar, entrar, entrarComQr, sair, terminarSessao, atualizarUser: setUser }}>
       {children}
     </AuthContext>
   );

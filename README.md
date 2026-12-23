@@ -43,7 +43,7 @@ Projeto desenvolvido para a UC de **Programação Web Avançada** (CTeSP, ESTG-I
 | Frontend | React, TypeScript, Vite, React Router, PWA |
 | Backend | Node.js, Express (MVC), TypeScript (ES Modules), Zod, Multer |
 | Base de dados | MongoDB Atlas e Mongoose (imagens e PDFs também ficam na BD) |
-| Autenticação | JWT em cookie `httpOnly`, perfis Administrador, Gestor, Utilizador e Visitante |
+| Autenticação | JWT em cookie `httpOnly`, login por QR Code (qrcode e jsQR), perfis Administrador, Gestor, Utilizador e Visitante |
 | Documentação da API | Swagger / OpenAPI em `/api/docs` |
 | Tempo real | Socket.io (chat e avisos de encomendas) |
 | Testes | Vitest, Supertest, mongodb-memory-server e Testing Library |
@@ -114,7 +114,21 @@ cd backend && npm test
 cd frontend && npm test
 ```
 
-Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto, as encomendas (quantidades, stock e preços), as ligações em tempo real (só com sessão válida) o chat (histórico, permissões e entrega das mensagens) e os avisos de encomendas (quem os recebe e quando).
+Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação (incluindo o login por QR Code) e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto, as encomendas (quantidades, stock e preços), as ligações em tempo real (só com sessão válida), o chat (histórico, permissões e entrega das mensagens) e os avisos de encomendas (quem os recebe e quando).
+
+## 🔑 Login por QR Code
+
+Quem já tem sessão no backoffice pode entrar noutro dispositivo sem escrever a password:
+
+1. No dispositivo com sessão, abrir **O meu perfil** e carregar em **Gerar código**.
+2. No outro dispositivo, abrir o login, carregar em **Ativar câmara** e ler o código.
+
+| Pedido | Quem | O que faz |
+| --- | --- | --- |
+| `POST /api/auth/qr` | Equipa | Gera o QR Code (60 segundos, uso único) |
+| `POST /api/auth/qr/login` | Sem sessão | Troca o token lido por uma sessão |
+
+Um código expirado, já usado ou substituído por outro devolve 401. Na coleção `qrlogins` fica só o hash do token. A câmara só funciona em HTTPS ou em `localhost`.
 
 ## ⚡ Tempo real
 
@@ -199,6 +213,7 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Chat de apoio: API, histórico e mensagens em tempo real
 - [x] Chat de apoio: ecrãs do guia e do backoffice, com toasts
 - [x] Avisos em tempo real: encomenda nova (Gestor e Administrador) e encomenda pronta (visitante)
+- [x] Login por QR Code (gerar no perfil e ler com a câmara no login)
 - [ ] Dashboards
 - [ ] Testes, relatório e entrega
 

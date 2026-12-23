@@ -1,9 +1,10 @@
 import { Router } from "express";
 import { register, login, logout } from "../controllers/authController.js";
+import { gerarQrLogin, loginPorQr } from "../controllers/qrLoginController.js";
 import { requireAuth } from "../middlewares/auth.js";
 import { validate } from "../middlewares/validate.js";
 import { loginLimiter } from "../middlewares/rateLimit.js";
-import { loginSchema, registerSchema } from "../validators/authSchemas.js";
+import { loginSchema, qrLoginSchema, registerSchema } from "../validators/authSchemas.js";
 
 const router = Router();
 
@@ -114,5 +115,69 @@ router.post("/login", loginLimiter, validate(loginSchema), login);
  *         description: Sem sessão válida
  */
 router.post("/logout", requireAuth, logout);
+
+/**
+ * @swagger
+ * /api/auth/qr:
+ *   post:
+ *     summary: Gera um QR Code para entrar noutro dispositivo (uso único, 60 segundos)
+ *     description: Um código novo anula o anterior da mesma conta.
+ *     tags: [Autenticação]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       201:
+ *         description: QR Code em PNG (data URL) e validade em segundos
+ *         content:
+ *           application/json:
+ *             example:
+ *               imagem: data:image/png;base64,iVBORw0KGgo...
+ *               segundos: 60
+ *       401:
+ *         description: Sem sessão válida
+ */
+router.post("/qr", requireAuth, gerarQrLogin);
+
+/**
+ * @swagger
+ * /api/auth/qr/login:
+ *   post:
+ *     summary: Inicia sessão com o token lido no QR Code
+ *     tags: [Autenticação]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [token]
+ *             properties:
+ *               token: { type: string, example: Zk3vQ0m8X1cT7bLr5YwN2pHs9dGfJ4aKeUi6oRtMxVE }
+ *     responses:
+ *       200:
+ *         description: Login feito (cria o cookie da sessão)
+ *         content:
+ *           application/json:
+ *             example:
+ *               mensagem: Login feito.
+ *       400:
+ *         description: O texto lido não é um código de login
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Dados inválidos.
+ *               erros: [{ campo: token, mensagem: Este QR Code não é de login. }]
+ *       401:
+ *         description: Código inexistente, expirado ou já usado
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Código inválido, expirado ou já usado. Gera um novo no Perfil.
+ *       403:
+ *         description: Conta desativada
+ *       429:
+ *         description: Demasiadas tentativas falhadas (o limite é o mesmo do login com password)
+ */
+router.post("/qr/login", loginLimiter, validate(qrLoginSchema), loginPorQr);
 
 export default router;

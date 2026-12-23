@@ -8,6 +8,7 @@ export function sessaoFalsa(user: User | null, aCarregar = false): AuthValor {
     user,
     aCarregar,
     entrar: async () => {},
+    entrarComQr: async () => {},
     sair: async () => {},
     terminarSessao: () => {},
     atualizarUser: () => {},

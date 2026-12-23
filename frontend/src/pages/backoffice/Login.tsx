@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import BotaoTema from "../../components/BotaoTema";
 import Campo from "../../components/Campo";
+import EntrarComQr from "../../components/EntrarComQr";
 import Mensagem from "../../components/Mensagem";
 import { useAuth } from "../../hooks/useAuth";
 import { useEnvio } from "../../hooks/useEnvio";
@@ -12,7 +13,7 @@ interface EstadoLogin {
   mensagem?: string; // ex.: "Sessão terminada."
 }
 
-// Página de login do backoffice (mockups bo-login e bom-login)
+// Página de login do backoffice 
 export default function Login() {
   const { user, entrar } = useAuth();
   const location = useLocation();
@@ -36,7 +37,7 @@ export default function Login() {
   }
 
   return (
-    <main className="pagina-form">
+    <main className="pagina-form pagina-login">
       <div className="pagina-form-topo">
         <span className="logo">
           <img src="/logo.svg" alt="" width="32" height="32" />
@@ -45,44 +46,44 @@ export default function Login() {
         <BotaoTema />
       </div>
 
-      <form className="cartao formulario" onSubmit={aoSubmeter} noValidate>
-        <h1>Iniciar sessão</h1>
+      <div className="login-cartoes">
+        <form className="cartao formulario" onSubmit={aoSubmeter} noValidate>
+          <h1>Iniciar sessão</h1>
 
-        {estado?.de && <p className="aviso">Inicia sessão para abrir {estado.de}.</p>}
-        <Mensagem tipo="sucesso" texto={estado?.mensagem ?? ""} />
+          {estado?.de && <p className="aviso">Inicia sessão para abrir {estado.de}.</p>}
+          <Mensagem tipo="sucesso" texto={estado?.mensagem ?? ""} />
 
-        <Campo
-          rotulo="Username"
-          name="username"
-          autoComplete="username"
-          required
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <Campo
-          rotulo="Password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+          <Campo
+            rotulo="Username"
+            name="username"
+            autoComplete="username"
+            required
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+          <Campo
+            rotulo="Password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
 
-        <Mensagem tipo="erro" texto={erro} />
+          <Mensagem tipo="erro" texto={erro} />
 
-        <button className="botao largo" type="submit" disabled={aEnviar}>
-          {aEnviar ? "A entrar…" : "Entrar"}
-        </button>
+          <button className="botao largo" type="submit" disabled={aEnviar}>
+            {aEnviar ? "A entrar…" : "Entrar"}
+          </button>
 
-        <p className="mut">
-          Ainda não tens conta? <Link to="/backoffice/registo">Pedir registo</Link>
-        </p>
-      </form>
+          <p className="mut">
+            Ainda não tens conta? <Link to="/backoffice/registo">Pedir registo</Link>
+          </p>
+        </form>
 
-      <p className="mut centro">
-        Os visitantes não precisam de conta: usam o <Link to="/guia">guia</Link> diretamente.
-      </p>
+        <EntrarComQr />
+      </div>
     </main>
   );
 }

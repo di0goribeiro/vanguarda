@@ -1,6 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
 import User from "../models/User.js";
+import type { IUser } from "../models/User.js";
+import QrLogin from "../models/QrLogin.js";
 import jwt from "jsonwebtoken";
 import config from "../config/config.js";
 import type { CookieOptions } from "express";
@@ -33,6 +35,27 @@ export function opcoesCookie(): CookieOptions {
   };
 }
 
+// Diz porque é que a conta não pode entrar. Devolve null se puder.
+export function motivoBloqueio(user: IUser): string | null {
+  if (user.estado === "pendente") return "A conta aguarda aprovação do Administrador.";
+  if (user.estado !== "ativa") return "A conta está desativada.";
+  return null;
+}
+
+// Cria o JWT e guarda-o no cookie (usada no login com password e no login por QR)
+export function iniciarSessao(res: Response, user: { id: string; tokenVersion: number }): void {
+  const payload: TokenPayload = { id: user.id, tokenVersion: user.tokenVersion };
+  const token = jwt.sign(payload, config.secret, {
+    algorithm: "HS256",
+    expiresIn: config.sessaoSegundos,
+  });
+
+  res.cookie(config.cookieNome, token, {
+    ...opcoesCookie(),
+    maxAge: config.sessaoSegundos * 1000,
+  });
+}
+
 interface LoginBody {
   username: string;
   password: string;
@@ -60,26 +83,13 @@ export async function login(
       return;
     }
 
-    if (user.estado === "pendente") {
-      res.status(403).json({ erro: "A conta aguarda aprovação do Administrador." });
+    const bloqueio = motivoBloqueio(user);
+    if (bloqueio) {
+      res.status(403).json({ erro: bloqueio });
       return;
     }
-    if (user.estado !== "ativa") {
-      res.status(403).json({ erro: "A conta está desativada." });
-      return;
-    } 
 
-    const payload: TokenPayload = { id: user.id, tokenVersion: user.tokenVersion };
-    const token = jwt.sign(payload, config.secret, {
-      algorithm: "HS256",
-      expiresIn: config.sessaoSegundos,
-    });
-
-    res.cookie(config.cookieNome, token, {
-      ...opcoesCookie(),
-      maxAge: config.sessaoSegundos * 1000,
-    });
-
+    iniciarSessao(res, user);
     res.json({ mensagem: "Login feito.", user });
   } catch (err) {
     next(err);
@@ -90,6 +100,7 @@ export async function logout(req: Request, res: Response, next: NextFunction): P
   try {
     // Invalida todos os tokens antigos deste utilizador
     await User.findByIdAndUpdate(req.user?.id, { $inc: { tokenVersion: 1 } });
+    await QrLogin.deleteMany({ user: req.user?.id }); // um QR por usar também deixa de servir
     if (req.user) desligarUser(req.user.id); // termina também as ligações do Socket.io
     res.clearCookie(config.cookieNome, opcoesCookie());
     res.json({ mensagem: "Sessão terminada." });

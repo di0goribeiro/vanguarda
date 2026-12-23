@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import User from "../models/User.js";
+import QrLogin from "../models/QrLogin.js";
 import config from "../config/config.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
 import { desligarUser } from "../sockets/index.js";
@@ -66,6 +67,7 @@ export async function alterarPassword(
     user.password = passwordNova;
     user.tokenVersion += 1; // termina todas as sessões
     await user.save();
+    await QrLogin.deleteMany({ user: user.id }); // um QR por usar também deixa de servir
     desligarUser(user.id); // termina também as ligações do Socket.io
 
     res.clearCookie(config.cookieNome, { path: "/" });
