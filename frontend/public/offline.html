@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sem ligação · Vanguarda</title>
+    <!-- O CSS está aqui dentro porque, sem internet, os ficheiros da app não abrem -->
+    <style>
+      :root {
+        --bg: #f5f1e8;
+        --fg: #1f1b16;
+        --mut: #5c554b;
+        --acc: #7a4a1e;
+        --accfg: #ffffff;
+        color-scheme: light;
+      }
+      :root[data-tema="escuro"] {
+        --bg: #17140f;
+        --fg: #f2ede4;
+        --mut: #b9af9f;
+        --acc: #d29a5c;
+        --accfg: #17140f;
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        box-sizing: border-box;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        text-align: center;
+        font-family: Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+        color: var(--fg);
+        background: var(--bg);
+      }
+      h1 {
+        margin: 0;
+        font-family: Cinzel, Georgia, serif;
+        font-size: 24px;
+      }
+      p {
+        margin: 0;
+        max-width: 36ch;
+        line-height: 1.5;
+        color: var(--mut);
+      }
+      button {
+        min-height: 48px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 12px;
+        font: inherit;
+        font-weight: 600;
+        color: var(--accfg);
+        background: var(--acc);
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <img src="/logo.svg" alt="Vanguarda" width="96" height="96" />
+    <h1>Estás sem ligação</h1>
+    <p>O guia precisa de internet para mostrar as salas e os pontos de interesse. Verifica o Wi&#8209;Fi ou os dados móveis.</p>
+    <button type="button" id="tentar">Tentar outra vez</button>
+
+    <script>
+      // Usa o tema escolhido na app (a mesma chave do ThemeProvider) ou, se não houver, o do sistema
+      let tema = null;
+      try {
+        tema = localStorage.getItem("vanguarda-tema");
+      } catch {
+        // localStorage bloqueado: segue o sistema
+      }
+      const sistemaEscuro = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (tema === "escuro" || (tema !== "claro" && sistemaEscuro)) {
+        document.documentElement.dataset.tema = "escuro";
+      }
+
+      // O endereço continua a ser o da página pedida, por isso basta recarregar
+      const recarregar = () => window.location.reload();
+      document.getElementById("tentar").addEventListener("click", recarregar);
+
+      // A internet voltou: espera 1 segundo, para a ligação ficar pronta, e recarrega sozinha
+      window.addEventListener("online", () => setTimeout(recarregar, 1000));
+    </script>
+  </body>
+</html>
