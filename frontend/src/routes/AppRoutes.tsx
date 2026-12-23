@@ -24,6 +24,7 @@ import ProdutoGuia from "../pages/guia/Produto";
 import Carrinho from "../pages/guia/Carrinho";
 import Checkout from "../pages/guia/Checkout";
 import MinhasEncomendas from "../pages/guia/MinhasEncomendas";
+import ChatGuia from "../pages/guia/Chat";
 import Salas from "../pages/backoffice/Salas";
 import Pontos from "../pages/backoffice/Pontos";
 import EditarPonto from "../pages/backoffice/EditarPonto";
@@ -33,6 +34,7 @@ import Desafios from "../pages/backoffice/Desafios";
 import Satisfacao from "../pages/backoffice/Satisfacao";
 import Produtos from "../pages/backoffice/Produtos";
 import Encomendas from "../pages/backoffice/Encomendas";
+import Chat from "../pages/backoffice/Chat";
 
 // Primeira página do backoffice: o Utilizador não tem dashboard
 function InicioBackoffice() {
@@ -67,7 +69,7 @@ export default function AppRoutes() {
         <Route path="carrinho" element={<Carrinho />} />
         <Route path="checkout" element={<Checkout />} />
         <Route path="encomendas" element={<MinhasEncomendas />} />
-        <Route path="chat" element={<EmConstrucao titulo="Chat" />} />
+        <Route path="chat" element={<ChatGuia />} />
         <Route path="desafios" element={<DesafiosGuia />} />
         <Route path="visita" element={<MinhaVisita />} />
         <Route path="satisfacao" element={<SatisfacaoGuia />} />
@@ -88,7 +90,8 @@ export default function AppRoutes() {
           <Route path="pontos/:id/layout" element={<LayoutPonto />} />
           <Route path="percursos" element={<Percursos />} />
           <Route path="desafios" element={<Desafios />} />
-          <Route path="chat" element={<EmConstrucao titulo="Chat" />} />
+          <Route path="chat" element={<Chat />} />
+          <Route path="chat/:id" element={<Chat />} />
 
           {/* Só Gestor e Administrador */}
           <Route element={<RotaProtegida perfis={GESTOR_OU_ADMIN} />}>

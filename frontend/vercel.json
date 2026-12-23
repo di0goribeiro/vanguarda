@@ -3,6 +3,7 @@
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://vanguarda-api.onrender.com/api/:path*" },
     { "source": "/uploads/:path*", "destination": "https://vanguarda-api.onrender.com/uploads/:path*" },
+    { "source": "/socket.io/", "destination": "https://vanguarda-api.onrender.com/socket.io/" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

@@ -62,7 +62,7 @@ function apiFalsa(encomenda: { status: number; corpo: object }, visitaIniciada =
         return json(201, {});
       }
       if (!iniciada) return json(401, { erro: "Visita não iniciada ou expirada. Inicia a visita." });
-      return json(200, { visitas: [], respostas: [], pontuacao: 0, progresso: [], distincoes: [], satisfacao: null });
+        return json(200, { sessao: { _id: "v1" }, visitas: [], respostas: [], pontuacao: 0, progresso: [], distincoes: [], satisfacao: null });
     }),
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
+import AvisosMensagens from "../AvisosMensagens";
 import BotaoTema from "../BotaoTema";
 import { GESTOR_OU_ADMIN, NOMES_PERFIS, SO_ADMIN, TODOS_OS_PERFIS, type Perfil } from "../../types/user";
 
@@ -86,6 +87,8 @@ export default function BackofficeLayout() {
       <main className="conteudo">
         <Outlet />
       </main>
+
+      <AvisosMensagens lado="staff" quem={user._id} />
     </div>
   );
 }

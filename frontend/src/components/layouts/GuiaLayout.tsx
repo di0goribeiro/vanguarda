@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
+import AvisosMensagens from "../AvisosMensagens";
 import BotaoTema from "../BotaoTema";
 import { SessaoProvider } from "../../contexts/SessaoProvider";
 import { useCarrinho } from "../../hooks/useCarrinho";
+import { useSessao } from "../../hooks/useSessao";
 import { contarArtigos, textoArtigos } from "../../types/carrinho";
 
 // Layout do guia do visitante.
@@ -94,8 +96,15 @@ export default function GuiaLayout() {
         {/* A visita só existe no guia: o backoffice não a pede à API */}
         <SessaoProvider>
           <Outlet />
+          <AvisosGuia />
         </SessaoProvider>
       </main>
     </div>
   );
+}
+
+// Toasts do chat. Fica dentro do SessaoProvider, porque só liga com a visita iniciada.
+function AvisosGuia() {
+  const { dados } = useSessao();
+  return <AvisosMensagens lado="visitante" quem={dados?.sessao} />;
 }

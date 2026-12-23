@@ -30,8 +30,11 @@ export function enviarAvaliacao(avaliacao: DadosSatisfacao) {
 
 // Lê tudo da visita. Devolve null se ainda não foi iniciada ou se expirou (401).
 export async function verVisita(): Promise<DadosVisita | null> {
+  let sessao: string;
+
   try {
-    await api.get<unknown>("/api/sessoes/atual", VISITANTE);
+    const atual= await api.get<{ sessao: { _id: string } }>("/api/sessoes/atual", VISITANTE);
+    sessao = atual.sessao._id;
   } catch (err) {
     if (err instanceof ErroApi && err.status === 401) return null;
     throw err;
@@ -47,6 +50,7 @@ export async function verVisita(): Promise<DadosVisita | null> {
   ]);
 
   return {
+    sessao,
     visitas: visitas.visitas,
     respostas: respostas.respostas,
     pontuacao: respostas.pontuacao,
