@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import Campo from "../../components/Campo";
+import GerarQrLogin from "../../components/GerarQrLogin";
 import Mensagem from "../../components/Mensagem";
 import { useAuth } from "../../hooks/useAuth";
 import { useEnvio } from "../../hooks/useEnvio";
@@ -10,7 +11,7 @@ import { alterarPassword, guardarPerfil } from "../../api/auth";
 // Sessão expirada (401) não precisa de nada aqui: o cliente da API avisa o AuthProvider,
 // que volta ao login com "A sessão expirou."
 
-// "O meu perfil" (mockup bo-perfil): dados pessoais, password e tema
+// "O meu perfil" (mockup bo-perfil): dados pessoais, password, tema e QR Code de login
 export default function Perfil() {
   return (
     <section className="pagina">
@@ -19,6 +20,7 @@ export default function Perfil() {
         <DadosPessoais />
         <MudarPassword />
         <EscolherTema />
+        <GerarQrLogin />
       </div>
     </section>
   );
