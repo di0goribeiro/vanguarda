@@ -30,6 +30,7 @@ export async function pagarEncomenda(id: string, metodo: MetodoPagamento, telemo
 
 export interface FiltrosEncomendas {
   pagina: number;
+  limite?: number; // quantas por página (sem ele, a API usa 10)
   pesquisa: string; // número, nome ou email
   de: string; // "AAAA-MM-DD" ("" = sem limite)
   ate: string; // "AAAA-MM-DD" ("" = sem limite)
@@ -40,6 +41,7 @@ export interface FiltrosEncomendas {
 // Monta o url da listagem (só junta os filtros escolhidos)
 export function urlListaEncomendas(filtros: FiltrosEncomendas): string {
   const parametros = new URLSearchParams({ page: String(filtros.pagina), sort: filtros.ordem });
+  if (filtros.limite) parametros.set("limit", String(filtros.limite));
   if (filtros.pesquisa) parametros.set("q", filtros.pesquisa);
   if (filtros.de) parametros.set("de", filtros.de);
   if (filtros.ate) parametros.set("ate", filtros.ate);

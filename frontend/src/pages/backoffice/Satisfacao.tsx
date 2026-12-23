@@ -4,13 +4,8 @@ import Mensagem from "../../components/Mensagem";
 import Paginacao from "../../components/Paginacao";
 import { useApi } from "../../hooks/useApi";
 import { urlListaSatisfacao, type FiltrosSatisfacao } from "../../api/satisfacao";
-import type { ListaSatisfacao } from "../../types/satisfacao";
+import { textoMedia, type ListaSatisfacao } from "../../types/satisfacao";
 
-// 4.375 passa a "4,4". Sem respostas (ou a carregar) mostra um traço.
-function textoMedia(media: number | null | undefined): string {
-  if (media === null || media === undefined) return "—";
-  return media.toLocaleString("pt-PT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-}
 
 // Ex.: "18/11/26, 15:40"
 function textoData(data: string): string {

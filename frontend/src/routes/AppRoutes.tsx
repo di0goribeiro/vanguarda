@@ -35,6 +35,7 @@ import Satisfacao from "../pages/backoffice/Satisfacao";
 import Produtos from "../pages/backoffice/Produtos";
 import Encomendas from "../pages/backoffice/Encomendas";
 import Chat from "../pages/backoffice/Chat";
+import Dashboard from "../pages/backoffice/Dashboard";
 
 // Primeira página do backoffice: o Utilizador não tem dashboard
 function InicioBackoffice() {
@@ -95,7 +96,7 @@ export default function AppRoutes() {
 
           {/* Só Gestor e Administrador */}
           <Route element={<RotaProtegida perfis={GESTOR_OU_ADMIN} />}>
-            <Route path="dashboard" element={<EmConstrucao titulo="Dashboard" />} />
+            <Route path="dashboard" element={<Dashboard />} />
             <Route path="produtos" element={<Produtos />} />
             <Route path="encomendas" element={<Encomendas />} />
             <Route path="satisfacao" element={<Satisfacao />} />

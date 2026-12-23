@@ -40,7 +40,7 @@ Projeto desenvolvido para a UC de **Programação Web Avançada** (CTeSP, ESTG-I
 
 | Parte | Tecnologias |
 | --- | --- |
-| Frontend | React, TypeScript, Vite, React Router, PWA |
+| Frontend | React, TypeScript, Vite, React Router, Recharts (gráficos), PWA |
 | Backend | Node.js, Express (MVC), TypeScript (ES Modules), Zod, Multer |
 | Base de dados | MongoDB Atlas e Mongoose (imagens e PDFs também ficam na BD) |
 | Autenticação | JWT em cookie `httpOnly`, login por QR Code (qrcode e jsQR), perfis Administrador, Gestor, Utilizador e Visitante |
@@ -175,6 +175,8 @@ Os dois aparecem como toast com o botão "Abrir", e a lista de encomendas que es
 
 Parâmetros opcionais: `de` e `ate` (AAAA-MM-DD) e `agrupar` (`dia`, `semana` ou `mes`). O filtro de datas é aplicado a todos os valores. As encomendas pendentes não contam.
 
+Ecrã: `/backoffice/dashboard`, com os totais, a média de satisfação, o gráfico de visitas ou de percursos concluídos (Recharts) e as 3 encomendas mais recentes. Os valores do gráfico também se podem ver em tabela.
+
 ## ☁️ Deploy
 
 | Parte | Onde | Configuração |
@@ -223,7 +225,7 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Avisos em tempo real: encomenda nova (Gestor e Administrador) e encomenda pronta (visitante)
 - [x] Login por QR Code (gerar no perfil e ler com a câmara no login)
 - [x] API do dashboard (totais, filtro de datas, gráfico por dia, semana ou mês e média de satisfação)
-- [ ] Backoffice: dashboard com gráfico
+- [x] Backoffice: dashboard com gráfico (visitas ou percursos por dia, semana ou mês)
 - [ ] Testes, relatório e entrega
 
 ## ✍️ Autor
