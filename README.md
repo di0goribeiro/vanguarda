@@ -45,7 +45,7 @@ Projeto desenvolvido para a UC de **Programação Web Avançada** (CTeSP, ESTG-I
 | Base de dados | MongoDB Atlas e Mongoose (imagens e PDFs também ficam na BD) |
 | Autenticação | JWT em cookie `httpOnly`, perfis Administrador, Gestor, Utilizador e Visitante |
 | Documentação da API | Swagger / OpenAPI em `/api/docs` |
-| Tempo real | Socket.io (chat) |
+| Tempo real | Socket.io (chat e avisos de encomendas) |
 | Testes | Vitest, Supertest, mongodb-memory-server e Testing Library |
 | Qualidade | ESLint |
 | Alojamento | Render (backend) e Vercel (frontend) |
@@ -114,7 +114,7 @@ cd backend && npm test
 cd frontend && npm test
 ```
 
-Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto, as encomendas (quantidades, stock e preços), as ligações em tempo real (só com sessão válida) e o chat (histórico, permissões e entrega das mensagens).
+Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto, as encomendas (quantidades, stock e preços), as ligações em tempo real (só com sessão válida) o chat (histórico, permissões e entrega das mensagens) e os avisos de encomendas (quem os recebe e quando).
 
 ## ⚡ Tempo real
 
@@ -125,6 +125,7 @@ O Socket.io corre no mesmo servidor e na mesma porta da API. A ligação usa os 
 | `staff` | Administradores, Gestores e Utilizadores com sessão no backoffice |
 | `sessao:<id>` | O visitante dessa visita |
 | `user:<id>` | A própria conta (serve para terminar as ligações no logout) |
+| `gestao` | Só Administradores e Gestores (avisos de encomendas novas) |
 
 ### Chat de apoio
 
@@ -142,6 +143,15 @@ As mensagens são enviadas pela API, que as guarda na coleção `mensagens` e s�
 
 Equipa são os Administradores, Gestores e Utilizadores.
 Ecrãs: `/guia/chat` para o visitante e `/backoffice/chat` para a equipa. Em qualquer outra página, uma mensagem nova mostra um toast com o botão "Abrir".
+
+### Avisos de encomendas
+
+| Evento | Quando | Quem recebe |
+| --- | --- | --- |
+| `encomenda-nova` | O pagamento simulado é aceite | Administradores e Gestores (sala `gestao`) |
+| `encomenda-pronta` | O Gestor marca a encomenda como pronta | O visitante que a fez (sala `sessao:<id>`) |
+
+Os dois aparecem como toast com o botão "Abrir", e a lista de encomendas que estiver aberta atualiza-se sozinha.
 
 ## ☁️ Deploy
 
@@ -188,6 +198,7 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Tempo real: servidor Socket.io com autenticação
 - [x] Chat de apoio: API, histórico e mensagens em tempo real
 - [x] Chat de apoio: ecrãs do guia e do backoffice, com toasts
+- [x] Avisos em tempo real: encomenda nova (Gestor e Administrador) e encomenda pronta (visitante)
 - [ ] Dashboards
 - [ ] Testes, relatório e entrega
 
