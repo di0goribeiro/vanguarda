@@ -75,3 +75,8 @@ export function iniciarSockets(httpServer: HttpServer): Server {
 export function desligarUser(id: string): void {
   io?.in(salaUser(id)).disconnectSockets(true);
 }
+
+// Envia um evento a quem estiver nas salas indicadas (quem está em duas só o recebe uma vez)
+export function emitir(salas: string[], evento: string, dados: unknown): void {
+  io?.to(salas).emit(evento, dados);
+}
