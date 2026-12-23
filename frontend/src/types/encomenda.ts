@@ -18,6 +18,14 @@ export const NOMES_ESTADOS: Record<EstadoEncomenda, string> = {
   entregue: "Entregue",
 };
 
+// Cor da etiqueta de cada estado: por preparar, pronta e entregue
+export const CORES_ESTADOS: Record<EstadoEncomenda, string> = {
+  pendente: "etiqueta",
+  confirmada: "etiqueta alerta",
+  pronta: "etiqueta ok",
+  entregue: "etiqueta",
+};
+
 // Métodos do pagamento simulado, com o texto a mostrar
 export const METODOS_PAGAMENTO = [
   { valor: "cartao", texto: "Cartão (simulação)" },

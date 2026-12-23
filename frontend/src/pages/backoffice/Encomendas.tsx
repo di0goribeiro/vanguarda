@@ -7,7 +7,7 @@ import { useApi } from "../../hooks/useApi";
 import { useEnvio } from "../../hooks/useEnvio";
 import { mudarEstadoEncomenda, urlListaEncomendas, type FiltrosEncomendas } from "../../api/encomendas";
 import { socket } from "../../api/socket";
-import { NOMES_ESTADOS, numeroEncomenda, type Encomenda, type EstadoEncomenda, type ListaEncomendas } from "../../types/encomenda";
+import { CORES_ESTADOS, NOMES_ESTADOS, numeroEncomenda, type Encomenda, type ListaEncomendas } from "../../types/encomenda";
 import { textoPreco } from "../../types/produto";
 
 const FILTROS_INICIAIS: FiltrosEncomendas = {
@@ -19,13 +19,7 @@ const FILTROS_INICIAIS: FiltrosEncomendas = {
   ordem: "-criadaEm",
 };
 
-// Cor da etiqueta de cada estado: por preparar, pronta e entregue
-const CORES_ESTADOS: Record<EstadoEncomenda, string> = {
-  pendente: "etiqueta",
-  confirmada: "etiqueta alerta",
-  pronta: "etiqueta ok",
-  entregue: "etiqueta",
-};
+
 
 // Ex.: "18/11/26, 15:40"
 function textoData(data: string): string {

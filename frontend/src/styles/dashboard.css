@@ -1,0 +1,87 @@
+/* ---------- Dashboard do backoffice (T62) ---------- */
+/* Os cartões dos totais vêm de visita.css; os filtros, a tabela e as etiquetas de listas.css */
+
+.dashboard-totais {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Telemóvel: gráfico em cima e encomendas em baixo */
+.dashboard-grelha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.dashboard-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dashboard-cartao p {
+  margin: 0;
+}
+
+.dashboard-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+
+/* O gráfico precisa de uma altura fixa: a largura é a do cartão */
+.grafico {
+  height: 260px;
+  font-size: 13px;
+}
+
+.dashboard-cartao summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* Com muitos dias, a tabela desliza dentro da caixa */
+.dashboard-tabela {
+  max-height: 260px;
+  margin-top: 10px;
+  overflow-y: auto;
+}
+
+.dashboard-encomendas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-encomendas li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  overflow-wrap: anywhere;
+}
+
+/* Botões com 44 px de altura para o dedo (RNF08) */
+@media (max-width: 1023px) {
+  .dashboard-opcoes .chip {
+    min-height: 44px;
+    border-radius: 22px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-totais {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .dashboard-grelha {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
