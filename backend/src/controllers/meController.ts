@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import User from "../models/User.js";
 import config from "../config/config.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
+import { desligarUser } from "../sockets/index.js";
 
 export async function verPerfil(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -65,6 +66,7 @@ export async function alterarPassword(
     user.password = passwordNova;
     user.tokenVersion += 1; // termina todas as sessões
     await user.save();
+    desligarUser(user.id); // termina também as ligações do Socket.io
 
     res.clearCookie(config.cookieNome, { path: "/" });
     res.json({ mensagem: "Password alterada. Faz login novamente." });
