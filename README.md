@@ -153,7 +153,7 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Checkout (a API confirma preços e stock e cria a encomenda pendente)
 - [x] Pagamento simulado (stock descontado numa transação, nunca vende acima do que há)
 - [x] Backoffice: encomendas (pesquisa, filtros por data e estado, confirmada → pronta → entregue)
-- [ ] Guia: as minhas encomendas
+- [x] Guia: as minhas encomendas (só as da própria visita, com o estado)
 - [ ] Chat e dashboards
 - [ ] Testes, relatório e entrega
 

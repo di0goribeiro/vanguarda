@@ -5,6 +5,9 @@ import { api } from "./cliente";
 
 const URL_ENCOMENDAS = "/api/encomendas";
 
+// As encomendas da visita atual (guia)
+export const URL_MINHAS_ENCOMENDAS = `${URL_ENCOMENDAS}/minhas`;
+
 // Cria a encomenda (fica pendente até ao pagamento).
 // avisarSessao: false → um 401 aqui é a visita que acabou, não a sessão do backoffice.
 export async function criarEncomenda(dados: DadosEncomenda): Promise<Encomenda> {

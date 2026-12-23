@@ -23,6 +23,7 @@ import Loja from "../pages/guia/Loja";
 import ProdutoGuia from "../pages/guia/Produto";
 import Carrinho from "../pages/guia/Carrinho";
 import Checkout from "../pages/guia/Checkout";
+import MinhasEncomendas from "../pages/guia/MinhasEncomendas";
 import Salas from "../pages/backoffice/Salas";
 import Pontos from "../pages/backoffice/Pontos";
 import EditarPonto from "../pages/backoffice/EditarPonto";
@@ -65,7 +66,7 @@ export default function AppRoutes() {
         <Route path="loja/:id" element={<ProdutoGuia />} />
         <Route path="carrinho" element={<Carrinho />} />
         <Route path="checkout" element={<Checkout />} />
-        <Route path="encomendas" element={<EmConstrucao titulo="As minhas encomendas" />} />
+        <Route path="encomendas" element={<MinhasEncomendas />} />
         <Route path="chat" element={<EmConstrucao titulo="Chat" />} />
         <Route path="desafios" element={<DesafiosGuia />} />
         <Route path="visita" element={<MinhaVisita />} />

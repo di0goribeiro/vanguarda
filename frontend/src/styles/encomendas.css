@@ -13,3 +13,55 @@
   list-style: none;
   min-width: 160px;
 }
+
+/* As minhas encomendas, no guia  */
+
+.guia-encomendas {
+  max-width: 760px;
+}
+
+.guia-encomendas p {
+  margin: 0;
+}
+
+/* Botão Atualizar com 44 px de altura para o dedo (RNF08) */
+.guia-encomendas .chip {
+  min-height: 44px;
+  border-radius: 22px;
+}
+
+.minhas-encomendas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.minha-encomenda {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Confirmada, Pronta, Entregue: cada passo com um traço por cima */
+.passos-encomenda {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.passos-encomenda li {
+  flex: 1;
+  padding-top: 6px;
+  border-top: 8px solid var(--line);
+}
+
+.passos-encomenda .feito {
+  border-top-color: var(--acc);
+  font-weight: 600;
+}
