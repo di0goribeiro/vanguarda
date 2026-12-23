@@ -11,6 +11,7 @@ let io: Server | undefined;
 
 // Salas do Socket.io: cada ligação só recebe o que é enviado para as suas salas
 export const SALA_STAFF = "staff";
+export const SALA_GESTAO = "gestao"; // só Gestor e Administrador (avisos de encomendas)
 export const salaSessao = (id: string): string => `sessao:${id}`;
 const salaUser = (id: string): string => `user:${id}`;
 
@@ -42,6 +43,7 @@ export function iniciarSockets(httpServer: HttpServer): Server {
 
       if (user) {
         salas.push(SALA_STAFF, salaUser(user.id));
+        if (user.perfil !== "utilizador") salas.push(SALA_GESTAO);
         const { exp } = jwt.decode(token as string) as { exp: number };
         validades.push(exp * 1000); // o JWT guarda segundos
       }

@@ -10,7 +10,7 @@ import app from "../src/app.js";
 import config from "../src/config/config.js";
 import Sessao from "../src/models/Sessao.js";
 import User from "../src/models/User.js";
-import { iniciarSockets, SALA_STAFF, salaSessao } from "../src/sockets/index.js";
+import { iniciarSockets, SALA_GESTAO, SALA_STAFF, salaSessao } from "../src/sockets/index.js";
 import { criarUser, fazerLogin, PASSWORD } from "./helpers.js";
 
 let servidor: Server;
@@ -127,11 +127,19 @@ describe("Ligação recusada sem sessão válida", () => {
 });
 
 describe("Salas", () => {
-  it.each(["utilizador", "gestor", "admin"] as const)("%s entra em staff", async (perfil) => {
-    const user = await criarUser("ana", "ativa", perfil);
+  
+  it("o Utilizador entra em staff, mas não em gestao", async () => {
+    const user = await criarUser("ana");
     const cliente = await ligar(await fazerLogin("ana"));
 
     expect(salasDe(cliente)).toEqual([SALA_STAFF, `user:${user.id}`]);
+  });
+
+  it.each(["gestor", "admin"] as const)("%s entra em staff e em gestao", async (perfil) => {
+    const user = await criarUser("ana", "ativa", perfil);
+    const cliente = await ligar(await fazerLogin("ana"));
+
+    expect(salasDe(cliente)).toEqual([SALA_STAFF, `user:${user.id}`, SALA_GESTAO]);
   });
 
   it.each(["websocket", "polling"] as const)("o visitante só entra na sala da sua visita (%s)", async (transporte) => {

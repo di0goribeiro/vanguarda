@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Link } from "react-router";
 import Carregando from "../../components/Carregando";
 import Mensagem from "../../components/Mensagem";
 import { useApi } from "../../hooks/useApi";
 import { URL_MINHAS_ENCOMENDAS } from "../../api/encomendas";
+import { socket } from "../../api/socket";
 import { textoArtigos } from "../../types/carrinho";
 import { NOMES_ESTADOS, numeroEncomenda, type Encomenda, type EstadoEncomenda } from "../../types/encomenda";
 import { textoPreco } from "../../types/produto";
@@ -36,6 +38,14 @@ export default function MinhasEncomendas() {
   const encomendas = dados?.encomendas ?? [];
   const semVisita = status === 401; // ainda não a iniciou, ou já expirou
 
+  // Quando uma encomenda fica pronta, a lista atualiza-se sozinha
+  useEffect(() => {
+    socket.on("encomenda-pronta", recarregar);
+    return () => {
+      socket.off("encomenda-pronta", recarregar);
+    };
+  }, [recarregar]);
+  
   if (aCarregar) return <Carregando />;
 
   return (

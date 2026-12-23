@@ -6,13 +6,8 @@ import Paginacao from "../../components/Paginacao";
 import { useApi } from "../../hooks/useApi";
 import { useEnvio } from "../../hooks/useEnvio";
 import { mudarEstadoEncomenda, urlListaEncomendas, type FiltrosEncomendas } from "../../api/encomendas";
-import {
-  NOMES_ESTADOS,
-  numeroEncomenda,
-  type Encomenda,
-  type EstadoEncomenda,
-  type ListaEncomendas,
-} from "../../types/encomenda";
+import { socket } from "../../api/socket";
+import { NOMES_ESTADOS, numeroEncomenda, type Encomenda, type EstadoEncomenda, type ListaEncomendas } from "../../types/encomenda";
 import { textoPreco } from "../../types/produto";
 
 const FILTROS_INICIAIS: FiltrosEncomendas = {
@@ -57,6 +52,14 @@ export default function Encomendas() {
     return () => clearTimeout(espera);
   }, [pesquisa]);
 
+  // Quando chega uma encomenda nova, a lista atualiza-se sozinha
+  useEffect(() => {
+    socket.on("encomenda-nova", recarregar);
+    return () => {
+      socket.off("encomenda-nova", recarregar);
+    };
+  }, [recarregar]);
+  
   // Muda um filtro e volta à página 1
   function mudarFiltro(campo: "de" | "ate" | "estado" | "ordem", valor: string) {
     setFiltros((atual) => ({ ...atual, [campo]: valor, pagina: 1 }));

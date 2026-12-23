@@ -43,7 +43,18 @@ export interface ListaEncomendas extends Paginas {
   encomendas: Encomenda[];
 }
 
+// Eventos do Socket.io
+export interface EncomendaNova {
+  _id: string;
+  nome: string;
+  total: number;
+}
+
+export interface EncomendaPronta {
+  _id: string;
+}
+
 // Número curto para mostrar ao visitante: os últimos 6 caracteres do id, ex.: "F71101"
-export function numeroEncomenda(encomenda: Encomenda): string {
+export function numeroEncomenda(encomenda: { _id: string }): string {
   return encomenda._id.slice(-6).toUpperCase();
 }

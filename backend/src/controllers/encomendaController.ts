@@ -5,6 +5,7 @@ import Encomenda from "../models/Encomenda.js";
 import type { IEncomenda, IItemEncomenda } from "../models/Encomenda.js";
 import Produto from "../models/Produto.js";
 import type { IProduto } from "../models/Produto.js";
+import { emitir, SALA_GESTAO, salaSessao } from "../sockets/index.js";
 import { escaparRegex, paginar } from "../utils/listagem.js";
 import type { DadosEncomenda, DadosEstado, DadosPagamento, ListarEncomendasQuery } from "../validators/encomendaSchemas.js";
 
@@ -94,6 +95,8 @@ export async function pagar(req: Request, res: Response, next: NextFunction): Pr
       return;
     }
 
+    let acabouDePagar = false; // para não avisar outra vez se a encomenda já estava paga
+
     // Transação: ou fica tudo guardado (estado e stock de todos os produtos) ou nada.
     // Se dois pagamentos mexerem no mesmo produto ao mesmo tempo, o MongoDB recusa um deles
     // e o Mongoose repete-o do início, já com o stock atualizado.
@@ -105,6 +108,8 @@ export async function pagar(req: Request, res: Response, next: NextFunction): Pr
         { estado: "confirmada", "pagamento.metodo": metodo },
         { session, returnDocument: "after" }
       );
+
+      acabouDePagar = confirmada !== null;
 
       // Não existe (null) ou já estava paga: devolve-a como está, sem descontar outra vez
       if (!confirmada) return Encomenda.findOne({ _id: id, sessao }, null, { session });
@@ -132,6 +137,12 @@ export async function pagar(req: Request, res: Response, next: NextFunction): Pr
     if (!encomenda) {
       res.status(404).json({ erro: "Encomenda não encontrada." });
       return;
+    }
+
+    // Só depois da transação: aqui já é certo que a encomenda ficou guardada
+    if (acabouDePagar) {
+      const { _id, nome, total } = encomenda;
+      emitir([SALA_GESTAO], "encomenda-nova", { _id, nome, total });
     }
     res.json({ mensagem: "Pagamento simulado aceite. Encomenda confirmada.", encomenda });
   } catch (err) {
@@ -211,9 +222,15 @@ export async function mudarEstado(req: Request, res: Response, next: NextFunctio
       { _id: id, estado: ESTADO_ANTERIOR[estado] },
       { estado },
       { returnDocument: "after" }
-    ).select("-sessao");
+    );
 
     if (encomenda) {
+      // Avisa só o visitante que fez a encomenda
+      if (estado === "pronta") {
+        emitir([salaSessao(String(encomenda.sessao))], "encomenda-pronta", { _id: encomenda._id });
+      }
+
+      encomenda.set("sessao", undefined); // a equipa não precisa do id da visita (não é guardado)
       res.json({ mensagem: "Estado da encomenda atualizado.", encomenda });
       return;
     }

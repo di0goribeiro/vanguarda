@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, ErroApi, mensagemDeErro } from "../api/cliente";
 
 // Resultado do último pedido que terminou
@@ -34,6 +34,9 @@ export function useApi<T>(url: string, avisarSessao = true) {
     return () => controlo.abort();
   }, [url, chave, avisarSessao]);
 
+  // useCallback: a função é sempre a mesma, por isso pode ser usada dentro de um useEffect
+  const recarregar = useCallback(() => setVersao((v) => v + 1), []);
+
   // Enquanto o resultado não for deste pedido, está a carregar
   const aCarregar = resultado?.chave !== chave;
 
@@ -42,6 +45,6 @@ export function useApi<T>(url: string, avisarSessao = true) {
     erro: aCarregar ? "" : (resultado?.erro ?? ""),
     status: aCarregar ? 0 : (resultado?.status ?? 0),
     aCarregar,
-    recarregar: () => setVersao((v) => v + 1),
+    recarregar,
   };
 }
