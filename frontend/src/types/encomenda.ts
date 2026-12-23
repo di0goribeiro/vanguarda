@@ -8,6 +8,14 @@ export interface DadosEncomenda {
 
 export type EstadoEncomenda = "pendente" | "confirmada" | "pronta" | "entregue";
 
+// Métodos do pagamento simulado, com o texto a mostrar
+export const METODOS_PAGAMENTO = [
+  { valor: "cartao", texto: "Cartão (simulação)" },
+  { valor: "mbway", texto: "MB Way (simulação)" },
+] as const;
+
+export type MetodoPagamento = (typeof METODOS_PAGAMENTO)[number]["valor"]; // "cartao" | "mbway"
+
 // Encomenda como a API a devolve
 export interface Encomenda {
   _id: string;
@@ -16,6 +24,7 @@ export interface Encomenda {
   itens: { produto: string; nome: string; precoUnit: number; qtd: number }[];
   total: number;
   estado: EstadoEncomenda;
+  pagamento: { metodo?: MetodoPagamento; simulado: boolean }; // sem método enquanto está pendente
   criadaEm: string;
 }
 

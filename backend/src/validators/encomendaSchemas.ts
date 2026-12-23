@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { METODOS_PAGAMENTO } from "../models/Encomenda.js";
 import { idMongo } from "../utils/listagem.js";
 
 // Um produto do carrinho. Só o id e a quantidade: o Zod deita fora o resto (ex.: um preço enviado pelo cliente).
@@ -33,3 +34,22 @@ export const encomendaSchema = z.object({
 });
 
 export type DadosEncomenda = z.infer<typeof encomendaSchema>;
+
+// Telemóvel português: 9 algarismos, começado por 91, 92, 93 ou 96. O +351 é opcional.
+const TELEMOVEL_PT = /^(\+351)?9[1236]\d{7}$/;
+
+// POST /api/encomendas/:id/pagamento. O telemóvel só é obrigatório no MB Way.
+export const pagamentoSchema = z
+  .object({
+    metodo: z.enum(METODOS_PAGAMENTO, "Escolhe cartão ou MB Way."),
+    telemovel: z
+      .string("O telemóvel é inválido.")
+      .transform((texto) => texto.replaceAll(" ", "")) // aceita "912 345 678"
+      .optional(),
+  })
+  .refine((dados) => dados.metodo !== "mbway" || TELEMOVEL_PT.test(dados.telemovel ?? ""), {
+    path: ["telemovel"], // o erro aparece neste campo
+    message: "Indica um telemóvel português: 9 algarismos, começado por 91, 92, 93 ou 96.",
+  });
+  
+export type DadosPagamento = z.infer<typeof pagamentoSchema>;

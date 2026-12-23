@@ -46,6 +46,35 @@
   overflow-wrap: anywhere;
 }
 
+/* Pagamento simulado */
+.metodos {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.metodos legend {
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* 44 px de altura para o dedo */
+.metodo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.metodo input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--acc);
+}
+
 /* PC */
 @media (min-width: 1024px) {
   .checkout-form {
@@ -53,7 +82,8 @@
     min-width: 0;
   }
 
-  .carrinho-resumo.encomenda-criada {
+  /* Sozinha na página (encomenda confirmada) */
+  .guia-carrinho > .encomenda-criada {
     width: 100%;
     max-width: 560px;
   }

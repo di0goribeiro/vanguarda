@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { criar } from "../controllers/encomendaController.js";
+import { criar, pagar } from "../controllers/encomendaController.js";
 import { requireVisitante } from "../middlewares/visitante.js";
 import { validate } from "../middlewares/validate.js";
-import { encomendaSchema } from "../validators/encomendaSchemas.js";
+import { encomendaSchema, pagamentoSchema } from "../validators/encomendaSchemas.js";
 
 const router = Router();
 
@@ -82,5 +82,88 @@ const router = Router();
  *                   mensagem: Só há 2 unidades de "Mini elmo" em stock. Ajusta a quantidade.
  */
 router.post("/", requireVisitante, validate(encomendaSchema), criar);
+
+/**
+ * @swagger
+ * /api/encomendas/{id}/pagamento:
+ *   post:
+ *     summary: Pagar uma encomenda (pagamento simulado)
+ *     description: >
+ *       Não é cobrado nada. No MB Way é obrigatório um telemóvel português, que é validado mas não é guardado.
+ *       Numa só transação, desconta o stock de todos os produtos e passa a encomenda a confirmada.
+ *       Se faltar stock de um produto, nada é alterado.
+ *       Pagar outra vez uma encomenda já paga devolve-a como está, sem descontar mais stock.
+ *     tags: [Encomendas]
+ *     security:
+ *       - visitaAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *         description: Id da encomenda (tem de ser desta visita)
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [metodo]
+ *             properties:
+ *               metodo: { type: string, enum: [cartao, mbway], example: mbway }
+ *               telemovel:
+ *                 type: string
+ *                 example: "912345678"
+ *                 description: Obrigatório no MB Way. 9 algarismos, começado por 91, 92, 93 ou 96 (aceita espaços e +351)
+ *     responses:
+ *       200:
+ *         description: Encomenda confirmada e stock descontado
+ *         content:
+ *           application/json:
+ *             example:
+ *               mensagem: Pagamento simulado aceite. Encomenda confirmada.
+ *               encomenda:
+ *                 _id: 6763c0f1a2b3c4d5e6f71101
+ *                 sessao: 6763c0f1a2b3c4d5e6f70812
+ *                 nome: Ana Silva
+ *                 email: ana@example.com
+ *                 itens:
+ *                   - { produto: 6763c0f1a2b3c4d5e6f71001, nome: Mini espada longa, precoUnit: 24.9, qtd: 2 }
+ *                 total: 49.8
+ *                 estado: confirmada
+ *                 pagamento: { metodo: mbway, simulado: true }
+ *                 criadaEm: 2026-12-22T20:00:00.000Z
+ *       400:
+ *         description: Método ou telemóvel inválido
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Dados inválidos.
+ *               erros:
+ *                 - campo: telemovel
+ *                   mensagem: "Indica um telemóvel português: 9 algarismos, começado por 91, 92, 93 ou 96."
+ *       401:
+ *         description: Sem visita iniciada, ou já expirou
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Visita não iniciada ou expirada. Inicia a visita.
+ *       404:
+ *         description: A encomenda não existe ou é de outra visita
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: Encomenda não encontrada.
+ *       409:
+ *         description: O stock mudou desde o checkout e já não chega (o campo diz qual é a linha, a contar do 0)
+ *         content:
+ *           application/json:
+ *             example:
+ *               erro: "O stock mudou entretanto. Nada foi pago: corrige o carrinho."
+ *               erros:
+ *                 - campo: itens.0
+ *                   mensagem: Só há 1 unidade de "Mini elmo" em stock. Ajusta a quantidade.
+ */
+router.post("/:id/pagamento", requireVisitante, validate(pagamentoSchema), pagar);
 
 export default router;
