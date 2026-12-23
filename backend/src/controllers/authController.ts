@@ -7,6 +7,7 @@ import type { CookieOptions } from "express";
 import type { TokenPayload } from "../middlewares/auth.js";
 import type { z } from "zod";
 import type { registerSchema } from "../validators/authSchemas.js";
+import { desligarUser } from "../sockets/index.js";
 
 type RegisterBody = z.infer<typeof registerSchema>;
 
@@ -89,6 +90,7 @@ export async function logout(req: Request, res: Response, next: NextFunction): P
   try {
     // Invalida todos os tokens antigos deste utilizador
     await User.findByIdAndUpdate(req.user?.id, { $inc: { tokenVersion: 1 } });
+    if (req.user) desligarUser(req.user.id); // termina também as ligações do Socket.io
     res.clearCookie(config.cookieNome, opcoesCookie());
     res.json({ mensagem: "Sessão terminada." });
   } catch (err) {

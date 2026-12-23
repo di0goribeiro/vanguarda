@@ -62,6 +62,7 @@ vanguarda/
 │   │   ├── services/     regras usadas por vários controllers
 │   │   ├── routes/       endpoints da API
 │   │   ├── middlewares/  autenticação, perfis, validação, uploads e erros
+│   │   ├── sockets/      ligações em tempo real (Socket.io)
 │   │   ├── validators/   esquemas Zod
 │   │   ├── utils/        paginação e erros
 │   │   ├── scripts/      criar o administrador
@@ -113,7 +114,17 @@ cd backend && npm test
 cd frontend && npm test
 ```
 
-Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto e as encomendas (quantidades, stock e preços).
+Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto, as encomendas (quantidades, stock e preços) e as ligações em tempo real (só com sessão válida).
+
+## ⚡ Tempo real
+
+O Socket.io corre no mesmo servidor e na mesma porta da API. A ligação usa os cookies da sessão e é recusada se não houver sessão válida.
+
+| Sala | Quem entra |
+| --- | --- |
+| `staff` | Administradores, Gestores e Utilizadores com sessão no backoffice |
+| `sessao:<id>` | O visitante dessa visita |
+| `user:<id>` | A própria conta (serve para terminar as ligações no logout) |
 
 ## ☁️ Deploy
 
@@ -157,6 +168,7 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Backoffice: encomendas (pesquisa, filtros por data e estado, confirmada → pronta → entregue)
 - [x] Guia: as minhas encomendas (só as da própria visita, com o estado)
 - [x] Testes da API: encomendas, stock e preços
+- [x] Tempo real: servidor Socket.io com autenticação
 - [ ] Chat e dashboards
 - [ ] Testes, relatório e entrega
 

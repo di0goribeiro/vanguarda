@@ -6,6 +6,7 @@ import type { IUser } from "../models/User.js";
 import { responderErroMongoose } from "../utils/errosMongoose.js";
 import { paginar, escaparRegex } from "../utils/listagem.js";
 import type { ListarUsersQuery } from "../validators/userSchemas.js";
+import { desligarUser } from "../sockets/index.js";
 
 type Perfil = IUser["perfil"];
 const PERFIS: Perfil[] = ["utilizador", "gestor", "admin"];
@@ -112,6 +113,7 @@ export async function mudarPerfil(req: Request, res: Response, next: NextFunctio
     user.perfil = perfil;
     user.tokenVersion += 1; // obriga a novo login com o perfil novo
     await user.save();
+    desligarUser(user.id); // termina também as ligações do Socket.io
     res.json({ user });
   } catch (err) {
     next(err);
@@ -125,6 +127,7 @@ export async function desativar(req: Request, res: Response, next: NextFunction)
     user.estado = "desativada";
     user.tokenVersion += 1; // termina as sessões abertas
     await user.save();
+    desligarUser(user.id); // termina também as ligações do Socket.io
     res.json({ user });
   } catch (err) {
     next(err);

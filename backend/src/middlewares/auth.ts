@@ -12,7 +12,7 @@ export interface TokenPayload {
 }
 
 // Valida o token e devolve a conta. Devolve null se o token não servir.
-async function contaDoToken(token: unknown) {
+export async function contaDoToken(token: unknown) {
   if (typeof token !== "string") return null;
 
   try {
