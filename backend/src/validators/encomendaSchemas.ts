@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { METODOS_PAGAMENTO } from "../models/Encomenda.js";
-import { idMongo } from "../utils/listagem.js";
+import { idMongo, ordenacao, paginacao } from "../utils/listagem.js";
 
 // Um produto do carrinho. Só o id e a quantidade: o Zod deita fora o resto (ex.: um preço enviado pelo cliente).
 const item = z.object({
@@ -53,3 +53,27 @@ export const pagamentoSchema = z
   });
   
 export type DadosPagamento = z.infer<typeof pagamentoSchema>;
+
+// GET /api/encomendas?page=1&limit=10&q=ana&sort=-criadaEm&de=2026-12-01&ate=2026-12-31&estado=confirmada
+export const listarEncomendasSchema = z
+  .object({
+    ...paginacao,
+    sort: ordenacao(["criadaEm", "total"]),
+    de: z.iso.date("A data tem de ser válida (AAAA-MM-DD).").optional(),
+    ate: z.iso.date("A data tem de ser válida (AAAA-MM-DD).").optional(),
+    estado: z.enum(["confirmada", "pronta", "entregue"], "O estado tem de ser confirmada, pronta ou entregue.").optional(),
+  })
+  // As datas AAAA-MM-DD podem ser comparadas como texto
+  .refine((query) => !query.de || !query.ate || query.de <= query.ate, {
+    message: "A data final não pode ser antes da inicial.",
+    path: ["ate"],
+  });
+
+export type ListarEncomendasQuery = z.infer<typeof listarEncomendasSchema>;
+
+// PATCH /api/encomendas/:id/estado. A "confirmada" só se chega pelo pagamento.
+export const estadoEncomendaSchema = z.object({
+  estado: z.enum(["pronta", "entregue"], "O novo estado tem de ser pronta ou entregue."),
+});
+
+export type DadosEstado = z.infer<typeof estadoEncomendaSchema>;

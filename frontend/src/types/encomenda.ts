@@ -1,3 +1,5 @@
+import type { Paginas } from "./listagem";
+
 // O que o checkout envia (POST /api/encomendas).
 // Não leva preços nem total: quem os calcula é a API, com os dados da BD.
 export interface DadosEncomenda {
@@ -7,6 +9,14 @@ export interface DadosEncomenda {
 }
 
 export type EstadoEncomenda = "pendente" | "confirmada" | "pronta" | "entregue";
+
+// Textos dos estados para mostrar no ecrã
+export const NOMES_ESTADOS: Record<EstadoEncomenda, string> = {
+  pendente: "Por pagar",
+  confirmada: "Confirmada",
+  pronta: "Pronta para levantamento",
+  entregue: "Entregue",
+};
 
 // Métodos do pagamento simulado, com o texto a mostrar
 export const METODOS_PAGAMENTO = [
@@ -26,6 +36,11 @@ export interface Encomenda {
   estado: EstadoEncomenda;
   pagamento: { metodo?: MetodoPagamento; simulado: boolean }; // sem método enquanto está pendente
   criadaEm: string;
+}
+
+// Resposta da API: GET /api/encomendas (só Gestor e Administrador)
+export interface ListaEncomendas extends Paginas {
+  encomendas: Encomenda[];
 }
 
 // Número curto para mostrar ao visitante: os últimos 6 caracteres do id, ex.: "F71101"
