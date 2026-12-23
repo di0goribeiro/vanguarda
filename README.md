@@ -73,7 +73,7 @@ vanguarda/
 │   │   ├── api/          pedidos ao backend
 │   │   ├── components/   componentes reutilizáveis e layouts
 │   │   ├── contexts/     sessão, visita, carrinho e tema
-│   │   ├── hooks/        useApi, useEnvio, useAuth, useSessao, useCarrinho, useTema
+│   │   ├── hooks/        useApi, useEnvio, useAuth, useSessao, useCarrinho, useTema, useLigacao, useConversa
 │   │   ├── pages/        ecrãs do guia e do backoffice
 │   │   ├── routes/       rotas e rotas protegidas
 │   │   ├── styles/       CSS
@@ -106,7 +106,7 @@ cd frontend
 npm install
 npm run dev
 ```
-A aplicação fica em http://localhost:5173. O Vite envia os pedidos de `/api` e `/uploads` para o backend.
+A aplicação fica em http://localhost:5173. O Vite envia os pedidos de `/api`, `/uploads` e `/socket.io` para o backend.
 
 ### Testes
 ```bash
@@ -141,6 +141,7 @@ As mensagens são enviadas pela API, que as guarda na coleção `mensagens` e s�
 | `PATCH /api/mensagens/conversas/:id/lidas` | Equipa | Marca a conversa como lida |
 
 Equipa são os Administradores, Gestores e Utilizadores.
+Ecrãs: `/guia/chat` para o visitante e `/backoffice/chat` para a equipa. Em qualquer outra página, uma mensagem nova mostra um toast com o botão "Abrir".
 
 ## ☁️ Deploy
 
@@ -152,7 +153,7 @@ Equipa são os Administradores, Gestores e Utilizadores.
 
 Variáveis de ambiente no Render: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL` (endereço da Vercel) e `TRUST_PROXY`.
 
-O frontend chama a API pelo próprio endereço da Vercel (`/api/...` e `/uploads/...`), e o `vercel.json` reencaminha esses pedidos para o Render. Assim o cookie da sessão é do mesmo site e funciona em todos os browsers.
+O frontend chama a API pelo próprio endereço da Vercel (`/api/...`, `/uploads/...` e `/socket.io/`). Assim o cookie da sessão é do mesmo site e funciona em todos os browsers.
 
 ## 👤 Contas de demonstração
 
@@ -186,7 +187,8 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Testes da API: encomendas, stock e preços
 - [x] Tempo real: servidor Socket.io com autenticação
 - [x] Chat de apoio: API, histórico e mensagens em tempo real
-- [ ] Chat (ecrãs) e dashboards
+- [x] Chat de apoio: ecrãs do guia e do backoffice, com toasts
+- [ ] Dashboards
 - [ ] Testes, relatório e entrega
 
 ## ✍️ Autor

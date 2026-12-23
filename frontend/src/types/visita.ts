@@ -58,6 +58,7 @@ export interface Satisfacao extends DadosSatisfacao {
 
 // Tudo o que o guia precisa de saber da visita
 export interface DadosVisita {
+  sessao: string; // id da visita
   visitas: Visita[];
   respostas: Resposta[];
   pontuacao: number;
