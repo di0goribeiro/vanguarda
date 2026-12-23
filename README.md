@@ -114,7 +114,7 @@ cd backend && npm test
 cd frontend && npm test
 ```
 
-Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto, as encomendas (quantidades, stock e preços) e as ligações em tempo real (só com sessão válida).
+Os testes do backend usam uma base de dados temporária em memória, sem tocar no Atlas. Cobrem a autenticação e as permissões, os conteúdos publicados, a pontuação sem duplicação, a visita única a cada ponto, as encomendas (quantidades, stock e preços), as ligações em tempo real (só com sessão válida) e o chat (histórico, permissões e entrega das mensagens).
 
 ## ⚡ Tempo real
 
@@ -125,6 +125,22 @@ O Socket.io corre no mesmo servidor e na mesma porta da API. A ligação usa os 
 | `staff` | Administradores, Gestores e Utilizadores com sessão no backoffice |
 | `sessao:<id>` | O visitante dessa visita |
 | `user:<id>` | A própria conta (serve para terminar as ligações no logout) |
+
+### Chat de apoio
+
+As mensagens são enviadas pela API, que as guarda na coleção `mensagens` e só depois as entrega em tempo real, com o evento `mensagem`. Cada visita tem uma conversa.
+
+| Pedido | Quem | O que faz |
+| --- | --- | --- |
+| `POST /api/mensagens` | Visitante | Envia uma mensagem à equipa |
+| `GET /api/mensagens/minhas` | Visitante | Histórico da sua conversa |
+| `PATCH /api/mensagens/minhas/lidas` | Visitante | Marca as respostas como lidas |
+| `GET /api/mensagens/conversas` | Equipa | Lista de conversas, com as mensagens por ler |
+| `GET /api/mensagens/conversas/:id` | Equipa | Histórico de uma conversa |
+| `POST /api/mensagens/conversas/:id` | Equipa | Responde ao visitante |
+| `PATCH /api/mensagens/conversas/:id/lidas` | Equipa | Marca a conversa como lida |
+
+Equipa são os Administradores, Gestores e Utilizadores.
 
 ## ☁️ Deploy
 
@@ -169,7 +185,8 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Guia: as minhas encomendas (só as da própria visita, com o estado)
 - [x] Testes da API: encomendas, stock e preços
 - [x] Tempo real: servidor Socket.io com autenticação
-- [ ] Chat e dashboards
+- [x] Chat de apoio: API, histórico e mensagens em tempo real
+- [ ] Chat (ecrãs) e dashboards
 - [ ] Testes, relatório e entrega
 
 ## ✍️ Autor

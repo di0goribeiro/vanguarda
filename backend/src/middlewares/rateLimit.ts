@@ -15,3 +15,11 @@ export const sessaoLimiter = rateLimit({
   limit: 100,
   message: { erro: "Demasiadas visitas iniciadas. Tenta daqui a 15 minutos." },
 });
+
+// Chat: 20 mensagens por minuto por visita (usar depois do requireVisitante)
+export const mensagemLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 20,
+  keyGenerator: (req) => req.sessao?.id ?? "",
+  message: { erro: "Demasiadas mensagens seguidas. Espera um minuto." },
+});

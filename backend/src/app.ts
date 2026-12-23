@@ -22,6 +22,7 @@ import distincaoRoutes from "./routes/distincaoRoutes.js";
 import satisfacaoRoutes from "./routes/satisfacaoRoutes.js";
 import produtoRoutes from "./routes/produtoRoutes.js";
 import encomendaRoutes from "./routes/encomendaRoutes.js";
+import mensagemRoutes from "./routes/mensagemRoutes.js";
 import { obter as obterFicheiro } from "./controllers/uploadController.js";
 
 const app = express();
@@ -55,6 +56,7 @@ app.use("/api/distincoes", distincaoRoutes);
 app.use("/api/satisfacao", satisfacaoRoutes);
 app.use("/api/produtos", produtoRoutes);
 app.use("/api/encomendas", encomendaRoutes);
+app.use("/api/mensagens", mensagemRoutes);
 app.use("/api/uploads", uploadRoutes);
 
 /**
