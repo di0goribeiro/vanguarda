@@ -1,0 +1,6 @@
+# O guia é público. O backoffice e a API não interessam aos motores de pesquisa.
+User-agent: *
+Disallow: /backoffice
+Disallow: /api/
+
+Sitemap: https://vanguarda-museu.vercel.app/sitemap.xml

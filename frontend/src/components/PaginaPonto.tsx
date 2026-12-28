@@ -20,7 +20,7 @@ export default function PaginaPonto({ ponto, layout, acoes }: Props) {
       <article className={`ponto-pagina ${layout.modelo}`}>
         {ponto.imagem?.url && !imagemFalhou && (
           <figure className="ponto-imagem">
-            <img src={ponto.imagem.url} alt={`Imagem de ${ponto.titulo}`} onError={() => setImagemFalhou(true)} />
+            <img src={ponto.imagem.url} alt={`Imagem de ${ponto.titulo}`} fetchPriority="high" onError={() => setImagemFalhou(true)} />
             {ponto.imagem.creditos && <figcaption>Fonte: {ponto.imagem.creditos}</figcaption>}
           </figure>
         )}

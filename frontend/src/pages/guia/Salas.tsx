@@ -132,7 +132,7 @@ function FotoDaSala({ sala }: { sala: Sala }) {
   // Usa o estilo da imagem do Início (museu.css)
   return (
     <figure className="imagem-museu">
-      <img src={sala.imagem.url} alt={`Imagem da sala ${sala.nome}`} onError={() => setImagemFalhou(true)} />
+      <img src={sala.imagem.url} alt={`Imagem da sala ${sala.nome}`} fetchPriority="high" onError={() => setImagemFalhou(true)} />
       {sala.imagem.creditos && <figcaption>Fonte: {sala.imagem.creditos}</figcaption>}
     </figure>
   );

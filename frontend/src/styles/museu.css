@@ -141,6 +141,7 @@
 
 .imagem-museu img {
   width: 100%;
+  aspect-ratio: 16 / 9; /* guarda o espaço antes de a imagem chegar: a página não salta */
   max-height: 320px;
   object-fit: cover;
   border-radius: 12px;

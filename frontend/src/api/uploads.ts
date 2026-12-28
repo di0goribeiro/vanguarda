@@ -20,8 +20,32 @@ export function erroImagem(ficheiro: File): string {
   return "";
 }
 
-export function enviarImagem(ficheiro: File) {
-  return enviarFicheiro<FicheiroEnviado>("/api/uploads/imagens", ficheiro);
+const LARGURA_MAXIMA = 1200; // chega para o ecrã maior do guia
+
+// Reduz a imagem antes de a enviar, para o guia abrir mais depressa .
+// Se o browser não conseguir, ou se não ficar mais leve, devolve o ficheiro original.
+export async function reduzirImagem(ficheiro: File): Promise<File> {
+  try {
+    const imagem = await createImageBitmap(ficheiro);
+    const escala = Math.min(1, LARGURA_MAXIMA / imagem.width); // nunca aumenta
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(imagem.width * escala);
+    canvas.height = Math.round(imagem.height * escala);
+    canvas.getContext("2d")?.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+
+    // WebP com 80% de qualidade: ocupa menos do que JPG e PNG
+    const dados = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.8));
+
+    if (!dados || dados.size >= ficheiro.size) return ficheiro;
+    return new File([dados], "imagem", { type: dados.type });
+  } catch {
+    return ficheiro;
+  }
+}
+
+export async function enviarImagem(ficheiro: File) {
+  return enviarFicheiro<FicheiroEnviado>("/api/uploads/imagens", await reduzirImagem(ficheiro));
 }
 // Documentos: só PDF até 5 MB (como a API)
 export function erroPdf(ficheiro: File): string {
