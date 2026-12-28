@@ -45,7 +45,7 @@ export default function Inicio() {
       <section className="guia-inicio-principal">
         {imagem?.url && !imagemFalhou && (
           <figure className="imagem-museu">
-            <img src={imagem.url} alt={`Imagem de apresentação do ${nome}`} onError={() => setImagemFalhou(true)} />
+            <img src={imagem.url} alt={`Imagem de apresentação do ${nome}`} fetchPriority="high" onError={() => setImagemFalhou(true)} />
             {imagem.creditos && <figcaption>Fonte: {imagem.creditos}</figcaption>}
           </figure>
         )}

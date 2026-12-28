@@ -142,6 +142,10 @@
   .paginacao .chip {
     min-height: 44px;
   }
+    /* Enquanto a lista carrega, guarda o espaço dela: o formulário por baixo não salta */
+  .lista-principal .a-carregar {
+    min-height: 100vh;
+  }
 }
 
 @media (min-width: 1024px) {

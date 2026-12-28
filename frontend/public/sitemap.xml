@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Páginas públicas do guia. As páginas pessoais (carrinho, visita, chat...) ficam de fora. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://vanguarda-museu.vercel.app/guia</loc></url>
+  <url><loc>https://vanguarda-museu.vercel.app/guia/salas</loc></url>
+  <url><loc>https://vanguarda-museu.vercel.app/guia/percursos</loc></url>
+  <url><loc>https://vanguarda-museu.vercel.app/guia/loja</loc></url>
+  <url><loc>https://vanguarda-museu.vercel.app/guia/desafios</loc></url>
+</urlset>

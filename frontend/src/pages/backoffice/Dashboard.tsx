@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router";
 import Carregando from "../../components/Carregando";
-import GraficoBarras from "../../components/GraficoBarras";
 import Mensagem from "../../components/Mensagem";
 import { useApi } from "../../hooks/useApi";
 import { urlDashboard, type FiltrosDashboard } from "../../api/dashboard";
@@ -10,6 +9,10 @@ import { socket } from "../../api/socket";
 import { textoPeriodoCompleto, type Agrupar, type DadosDashboard, type ValorGrafico } from "../../types/dashboard";
 import { CORES_ESTADOS, NOMES_ESTADOS, numeroEncomenda, type ListaEncomendas } from "../../types/encomenda";
 import { textoMedia } from "../../types/satisfacao";
+
+// O gráfico (Recharts) é pesado: só é descarregado quando se abre o Dashboard.
+// Assim o visitante do guia não gasta dados com ele.
+const GraficoBarras = lazy(() => import("../../components/GraficoBarras"));
 
 const AGRUPAMENTOS: { valor: Agrupar; texto: string }[] = [
   { valor: "dia", texto: "Dia" },
@@ -166,13 +169,16 @@ export default function Dashboard() {
 
           {dados && dados.grafico.length > 0 && (
             <>
-              <GraficoBarras
-                titulo={titulo}
-                nome={NOMES_VALORES[valor]}
-                dados={dados.grafico}
-                valor={valor}
-                agrupar={filtros.agrupar}
-              />
+              {/* Suspense: o que aparece enquanto o gráfico é descarregado */}
+              <Suspense fallback={<Carregando texto="A carregar o gráfico…" />}>
+                <GraficoBarras
+                  titulo={titulo}
+                  nome={NOMES_VALORES[valor]}
+                  dados={dados.grafico}
+                  valor={valor}
+                  agrupar={filtros.agrupar}
+                />
+              </Suspense>
 
               {/* Os mesmos valores em texto, para quem não consegue ver o gráfico */}
               <details>

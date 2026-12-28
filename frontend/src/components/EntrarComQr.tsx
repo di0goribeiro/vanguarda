@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import jsQR from "jsqr";
 import { useAuth } from "../hooks/useAuth";
 import { useEnvio } from "../hooks/useEnvio";
 import Mensagem from "./Mensagem";
+
+// Tipo da função que lê o QR Code (é só o tipo: não descarrega a biblioteca)
+type LerQr = typeof import("jsqr").default;
 
 // Explica porque é que a câmara não abriu
 function mensagemDaCamara(err: unknown): string {
@@ -38,6 +40,9 @@ export default function EntrarComQr() {
     setErroCamara("");
     setLigada(true);
     try {
+       // A biblioteca que lê o código só é descarregada aqui, quando é mesmo precisa
+      const { default: lerQr } = await import("jsqr");
+
       // "environment" = câmara de trás no telemóvel. No PC usa a que houver.
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
       const video = videoRef.current;
@@ -49,7 +54,7 @@ export default function EntrarComQr() {
       streamRef.current = stream;
       video.srcObject = stream;
       await video.play();
-      temporizadorRef.current = window.setInterval(procurarCodigo, 250); // 4 vezes por segundo
+      temporizadorRef.current = window.setInterval(() => procurarCodigo(lerQr), 250); // 4 vezes por segundo
     } catch (err) {
       desligar();
       setErroCamara(mensagemDaCamara(err));
@@ -57,7 +62,7 @@ export default function EntrarComQr() {
   }
 
   // Tira uma fotografia ao vídeo e procura nela um QR Code
-  function procurarCodigo() {
+  function procurarCodigo(lerQr: LerQr) {
     const video = videoRef.current;
     if (!video || video.videoWidth === 0) return; // o vídeo ainda não começou
 
@@ -69,7 +74,7 @@ export default function EntrarComQr() {
 
     contexto.drawImage(video, 0, 0);
     const imagem = contexto.getImageData(0, 0, canvas.width, canvas.height);
-    const codigo = jsQR(imagem.data, imagem.width, imagem.height);
+    const codigo = lerQr(imagem.data, imagem.width, imagem.height);
     if (!codigo?.data) return;
 
     desligar(); // já temos o código: desliga a câmara e envia-o uma só vez

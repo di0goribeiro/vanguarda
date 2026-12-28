@@ -69,6 +69,7 @@ vanguarda/
 │   │   └── seed/         dados de demonstração
 │   └── tests/        testes da API
 ├── frontend/         aplicação React (guia e backoffice)
+│   ├── public/       manifest, service worker, página offline e ícones
 │   ├── src/
 │   │   ├── api/          pedidos ao backend
 │   │   ├── components/   componentes reutilizáveis e layouts
@@ -177,6 +178,21 @@ Parâmetros opcionais: `de` e `ate` (AAAA-MM-DD) e `agrupar` (`dia`, `semana` ou
 
 Ecrã: `/backoffice/dashboard`, com os totais, a média de satisfação, o gráfico de visitas ou de percursos concluídos (Recharts) e as 3 encomendas mais recentes. Os valores do gráfico também se podem ver em tabela.
 
+## 📱 PWA
+
+A aplicação pode ser instalada no telemóvel e no PC, e tem uma página própria para quando não há internet.
+
+| Ficheiro (`frontend/public/`) | Para que serve |
+| --- | --- |
+| `manifest.json` | Nome, cores, ícones e página inicial da app instalada (`/guia`) |
+| `sw.js` | Service worker: sem internet, mostra a página offline |
+| `offline.html` | Página "Estás sem ligação", no tema claro ou escuro |
+| `icons/` | Ícones para Android, PC e iPhone |
+
+**Instalar:** no Android (Chrome), menu ⋮ e **Instalar app** ou **Adicionar ao ecrã principal**; no iPhone (Safari), **Partilhar** e **Adicionar ao ecrã principal**; no PC (Chrome ou Edge), ícone de instalar na barra de endereço.
+
+O service worker só guarda a página offline e o logótipo. Os dados da API nunca ficam guardados no dispositivo. Só funciona em HTTPS ou em `localhost`, e não é ligado com `npm run dev`: para o experimentar no PC, usar `npm run build` e `npm run preview`.
+
 ## ☁️ Deploy
 
 | Parte | Onde | Configuração |
@@ -226,6 +242,7 @@ Criadas com `npm run seed` (pode correr-se várias vezes, não duplica contas).
 - [x] Login por QR Code (gerar no perfil e ler com a câmara no login)
 - [x] API do dashboard (totais, filtro de datas, gráfico por dia, semana ou mês e média de satisfação)
 - [x] Backoffice: dashboard com gráfico (visitas ou percursos por dia, semana ou mês)
+- [x] PWA: aplicação instalável e página offline
 - [ ] Testes, relatório e entrega
 
 ## ✍️ Autor
